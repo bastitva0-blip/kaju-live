@@ -73,10 +73,24 @@
     activate(MAIN);
     const t = addTask({ kind, icon, title, cat, sub: 'In progress', status: 'ongoing', who: 'Me', chat: [{ from: 'u', text }] });
     const c = THREADS[t.id] = { id: t.id, taskId: t.id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null };
+    keep(c);
     const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress · tap to open</small></span><span class="tc">›</span></button>`);
     card.querySelector('button').onclick = () => go('thread', t.id);
     go('thread', t.id);
     me(text);
+    return c;
+  }
+  // shortcut: saves the thread as HTML (buttons go inert after reload), move to structured messages if threads must stay interactive
+  const HKEY = id => 'kaju-v1-thr-' + id;
+  function keep(c) {
+    let t = 0;
+    new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(HKEY(c.id), c.log.innerHTML); } catch {} }, 400); }).observe(c.log, { childList: true, subtree: true, characterData: true });
+  }
+  function revive(id) {
+    const h = localStorage.getItem(HKEY(id)); if (!h) return null;
+    const c = THREADS[id] = { id, taskId: id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null, old: true };
+    c.log.innerHTML = h;
+    c.log.querySelectorAll('button, input').forEach(b => { b.disabled = true; });
     return c;
   }
   function threadify(kind) {
@@ -110,7 +124,7 @@
 
   // ---------- views ----------
   function go(name, arg, opt) {
-    if (name === 'task' && THREADS[arg] && !opt?.detail) name = 'thread';
+    if (name === 'task' && !opt?.detail && (THREADS[arg] || revive(arg))) name = 'thread';
     activate(name === 'thread' ? THREADS[arg] : MAIN);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
     const talk = name === 'chat' || name === 'thread';

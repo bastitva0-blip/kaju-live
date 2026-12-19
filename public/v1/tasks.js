@@ -104,7 +104,7 @@
         K.closeSheet();
         if (a === 'pin') { K.updateTask(id, x => ({ pin: !x.pin })); K.toast(t.pin ? 'Unpinned' : 'Pinned to top'); }
         if (a === 'done') { K.updateTask(id, { status: 'done' }); K.toast('Marked done'); }
-        if (a === 'del') { K.saveTasks(all().filter(x => x.id !== id)); K.onTasks?.(); K.toast('Deleted'); }
+        if (a === 'del') { K.saveTasks(all().filter(x => x.id !== id)); localStorage.removeItem('kaju-v1-thr-' + id); K.onTasks?.(); K.toast('Deleted'); }
       },
     });
   }
