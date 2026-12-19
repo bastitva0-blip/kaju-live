@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaju · Flight booking · B · 5 stages</title>
+<meta name="claude:search" content="Kaju flight booking prototype, direction B: five-stage app flow (trip, flight, people, extras, pay), light and dark mode, bigger text">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kaju-theme")||"dark";var h=document.documentElement;h.dataset.size=localStorage.getItem("kaju-size")||(localStorage.getItem("kaju-lg")==="1"?"1":"0");h.dataset.font=localStorage.getItem("kaju-font")||"noto"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Kaju flight prototype · shared look. Warm, calm, high contrast, big targets. */
+:root{--ff:"Noto Sans","Noto Sans Devanagari","Segoe UI",Roboto,system-ui,sans-serif;color-scheme:light;
+--bg:#FBF8F3;--card:#FFFFFF;--soft:#F3EEE6;--fg:#1A1714;--mut:#5E574F;--line:#E2D9CC;
+--cta:#C4471A;--ctafg:#FFFFFF;--brand:#EF6838;--brandsoft:#FDEBE1;
+--ok:#1E7A3E;--okbg:#E5F4E9;--warn:#7A5200;--warnbg:#FFF1CC;--err:#B3261E;--errbg:#FDECEA;--info:#2D5B95;--infobg:#E6EFFB;
+--scrim:rgba(20,15,10,.45);--sh:0 1px 2px rgba(40,30,20,.05),0 6px 18px rgba(40,30,20,.06);--page:#ECE6DC}
+[data-theme=dark]{color-scheme:dark;
+--bg:#131211;--card:#1E1C1A;--soft:#2A2724;--fg:#F5F1EA;--mut:#B3ABA0;--line:#3A3530;
+--cta:#FF8A50;--ctafg:#1A1714;--brand:#FF8A50;--brandsoft:#3A2216;
+--ok:#7FD69B;--okbg:#14301E;--warn:#F5C35B;--warnbg:#332709;--err:#FF9D92;--errbg:#3B1613;--info:#9CC2F5;--infobg:#172A44;
+--scrim:rgba(0,0,0,.6);--sh:none;--page:#0A0A09}
+html{font-size:16px}html[data-size="1"]{font-size:19px}html[data-size="2"]{font-size:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--page);color:var(--fg);font-family:var(--ff);-webkit-text-size-adjust:100%;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#app{max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* header */
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.top .who{flex:1;line-height:1.25}.top .who b{font-size:1.1rem;display:block}
+.top .who small{font-size:.95rem;color:var(--mut);display:block;white-space:normal}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1rem;font-weight:700;border:1px solid var(--line);background:var(--card);flex:none;text-align:center}
+.ib[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.kav{width:40px;height:40px;border-radius:50%;background:#fff url(data:image/png;base64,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) center/cover;flex:none;border:1px solid var(--line)}
+/* buttons */
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:16px;background:var(--cta);color:var(--ctafg);font-size:1.125rem;font-weight:700;padding:0 20px;text-align:center}
+.cta:disabled{opacity:.4}
+.card .cta,.sheet .cta{margin-top:14px}
+.btn2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;font-size:1rem;padding:0 14px;text-align:center}
+.link{font-weight:700;color:var(--cta);min-height:44px;font-size:1rem;text-decoration:underline;text-underline-offset:3px}
+.row2{display:flex;gap:8px;margin-top:12px}.row2>*{flex:1}
+/* text */
+.lab{font-size:.78rem;font-weight:700;letter-spacing:.05em;color:var(--mut);text-transform:uppercase}
+.hint{font-size:.95rem;color:var(--mut);margin:0}
+.lbl{display:block;font-size:.9rem;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.cap{font-size:.92rem;color:var(--mut);font-weight:600;margin-bottom:10px}
+/* surfaces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:1.15rem}
+.note{border-radius:14px;padding:12px 14px;font-size:.98rem;line-height:1.45;background:var(--soft)}
+.note.ok{background:var(--okbg);color:var(--ok)}.note.warn{background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--errbg);color:var(--err)}.note.brand{background:var(--brandsoft)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--errbg);color:var(--err)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.brand{background:var(--brandsoft);color:var(--fg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:22px;padding:0 16px;font-size:1rem;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scroll-x{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.scroll-x>*{flex-shrink:0}
+.in,input.s,textarea{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:1.05rem;font-family:inherit;background:var(--bg);color:var(--fg);outline:none}
+textarea{min-height:120px;padding:12px 14px}
+.in:focus,input.s:focus,textarea:focus{border-color:var(--cta)}
+/* chat bubbles + quick replies */
+.m{max-width:85%;padding:12px 16px;border-radius:20px;font-size:1.06rem;line-height:1.45;white-space:pre-wrap}
+.k{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.u{background:var(--fg);color:var(--bg);border-bottom-right-radius:6px;align-self:flex-end}
+.dots span{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}
+.opt{min-height:50px;border:1.5px solid var(--cta);color:var(--cta);background:var(--card);border-radius:25px;padding:0 18px;font-weight:700;font-size:1rem}
+.opt.sec{border-color:var(--line);color:var(--fg);font-weight:600}
+.seg{display:flex;gap:8px}.seg .opt{flex:1}.seg .opt.on{background:var(--cta);color:var(--ctafg)}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 16px;border-radius:16px;background:var(--soft);font-size:.95rem;min-height:52px}
+.note-c{align-self:center;font-size:.88rem;color:var(--mut);text-align:center}
+/* entry card (from core.js) */
+.seg2{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg2 button{flex:1;min-height:48px;border-radius:11px;font-weight:600;color:var(--mut);text-align:center}
+.seg2 button.on{background:var(--card);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+.route{position:relative;display:flex;flex-direction:column;gap:8px}
+.cb,.db,.tb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;width:100%;min-height:82px}
+.big{font-size:1.4rem;font-weight:700;line-height:1.2}.sub{font-size:.9rem;color:var(--mut)}
+.need{border-style:dashed;border-color:var(--brand);background:var(--brandsoft)}
+.empty .big{color:var(--mut);font-weight:600}
+.swap{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.2rem;text-align:center}
+.two{display:flex;gap:8px;margin-top:8px}.two>*{flex:1}
+.db.off{background:var(--soft);border-style:solid;border-color:var(--line)}.db.off .big{font-size:1rem;color:var(--mut);font-weight:600}
+.tb{margin-top:8px}
+.flash{animation:fl .8s}@keyframes fl{0%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
+/* sheets, city list, calendar, steppers (core.js) */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:60}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-height:88%;display:flex;flex-direction:column;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:1.3rem}
+.sheet .body{overflow-y:auto;flex:1}
+.city{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border-top:1px solid var(--line);font-size:1.1rem;padding:0 4px}
+.city small{color:var(--mut);font-size:.9rem}
+input.s{margin-bottom:8px}
+.mon{font-weight:700;margin:16px 0 8px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.grid .dn{font-size:.8rem;color:var(--mut);text-align:center}
+.d{min-height:48px;border-radius:12px;font-size:1.05rem;text-align:center}
+.d:disabled{opacity:.3}.d.sel{background:var(--cta);color:var(--ctafg);font-weight:700}.d.today{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.step{display:flex;align-items:center;justify-content:space-between;min-height:70px;border-top:1px solid var(--line);font-size:1.1rem}
+.step small{display:block;color:var(--mut);font-size:.9rem}
+.ctr{display:flex;align-items:center;gap:14px}.ctr button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);font-size:1.4rem;text-align:center}.ctr b{min-width:24px;text-align:center;font-size:1.2rem}
+/* flight card */
+.fl{display:block;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--sh)}
+.fl+.fl{margin-top:10px}
+.fl.sel{border:2px solid var(--ok);background:var(--okbg);padding:13.5px 15.5px}
+.fl-a{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--mut)}
+.fl-a i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.fl-t{font-size:1.45rem;font-weight:700;margin:6px 0 2px}.fl-t span{color:var(--mut);font-weight:400}.fl-t small{font-size:.8rem;color:var(--warn);font-weight:600}
+.fl-m{font-size:.95rem;color:var(--mut)}
+.fl-b{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.fl-p{text-align:right;line-height:1.15;flex:none}.fl-p b{font-size:1.35rem;display:block}.fl-p small{font-size:.8rem;color:var(--mut)}
+/* big choices */
+.choice{display:flex;align-items:center;gap:14px;width:100%;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);min-height:72px}
+.choice+.choice{margin-top:10px}
+.choice .rd{width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.choice.on{border:2px solid var(--cta);padding:13.5px 15.5px}
+.choice.on .rd{border-color:var(--cta);background:radial-gradient(var(--cta) 0 42%,transparent 48%)}
+.choice .tx{flex:1}.choice .tx b{display:block;font-size:1.08rem}.choice .tx small{display:block;color:var(--mut);font-size:.92rem;margin-top:2px}
+.choice .amt{font-weight:700;font-size:1.02rem;white-space:nowrap}
+/* people */
+.pp{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-top:1px solid var(--line)}
+.pp:first-child{border-top:0}
+.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center;font-weight:800;flex:none}
+.pp.on .ck{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.pp .tx{flex:1}.pp .tx b{display:block;font-size:1.08rem;font-weight:600}.pp .tx small{color:var(--mut);font-size:.9rem}
+/* trip summary + price */
+.srow2{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.srow2:first-child{border-top:0;padding-top:2px}
+.srow2 .ic{width:28px;text-align:center;font-size:1.1rem;flex:none}
+.srow2 b{display:block;font-weight:600}.srow2 small{display:block;color:var(--mut);font-size:.92rem}
+.pbox{background:var(--soft);border-radius:16px;padding:10px 14px;margin-top:12px}
+.pr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:.98rem}
+.pr span:first-child{color:var(--mut)}.pr.save span{color:var(--ok)!important;font-weight:600}
+.pr.t{border-top:1.5px solid var(--line);margin-top:6px;padding-top:10px;font-size:1.25rem;font-weight:800}.pr.t span:first-child{color:var(--fg)}
+/* pay */
+.upi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.upi button{min-height:64px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;gap:2px;text-align:center;padding:6px}
+.upi button small{font-weight:500;color:var(--mut);font-size:.8rem}
+.upi button.on{border:2px solid var(--cta);background:var(--brandsoft)}
+.cta.pay{background:var(--ok);color:var(--card)}
+/* seats */
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--line)}
+.legend i.f,.st.f{background:var(--okbg);border-color:var(--ok)}.legend i.x,.st.x{background:var(--infobg);border-color:var(--info)}.legend i.p,.st.p{background:var(--warnbg);border-color:var(--warn)}.legend i.t,.st.t{background:var(--soft);border-color:var(--soft)}
+.smap{display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px 0}
+.srow{display:flex;gap:5px;align-items:center}
+.srow .rn{width:18px;text-align:center;font-size:.75rem;color:var(--mut)}.srow .rn.cl{width:36px}.srow .gap{width:12px}
+.st{width:36px;height:36px;border-radius:10px 10px 6px 6px;border:1.5px solid var(--line);background:var(--card);font-size:.72rem;font-weight:700;text-align:center}
+.st.t{color:var(--mut)}.st.me{background:var(--cta);border-color:var(--cta);color:var(--ctafg)}.st.oth{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+/* loaders */
+.load{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.load .rt{display:flex;align-items:center;gap:10px}.load .rt b{font-size:1.3rem}
+.track{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--mut) 0 6px,transparent 6px 12px);position:relative}
+.track i{position:absolute;top:-13px;left:0;font-style:normal;font-size:22px;animation:fly 1.4s ease-in-out infinite}
+@keyframes fly{0%{left:0;opacity:.2}30%{opacity:1}100%{left:calc(100% - 22px);opacity:.2}}
+.load ol{list-style:none;margin:12px 0 0;padding:0;color:var(--mut);font-size:1rem}
+.load li{padding:3px 0}.load li.y{color:var(--fg)}.load li.y:before{content:"✓ ";color:var(--ok);font-weight:800}
+/* ticket + next steps */
+.tkt{border-radius:20px;overflow:hidden;background:var(--card);border:1.5px solid var(--line)}
+.tkt .hd{background:var(--ok);color:var(--card);padding:12px 16px;display:flex;justify-content:space-between;font-weight:700}
+.tkt .bd{padding:16px}
+.leg2{display:flex;justify-content:space-between;align-items:center;gap:8px}.leg2+.leg2{margin-top:12px}
+.leg2 b{font-size:1.6rem;display:block}.leg2 small{color:var(--mut);font-size:.9rem;display:block}
+.leg2 .mid{flex:1;text-align:center;border-bottom:1.5px dashed var(--line);padding-bottom:4px;font-size:.92rem}.leg2 .r{text-align:right}
+.pn{border-top:1.5px dashed var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--mut)}
+.pn b{font-size:1.3rem;letter-spacing:.1em;color:var(--fg)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tl li:first-child{border-top:0}
+.tl .ic{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.tl b{display:block;font-weight:600}.tl small{color:var(--mut);font-size:.92rem}
+@media (prefers-reduced-motion:reduce){.dots span,.track i,.flash{animation:none}}
+
+html[data-font="atkinson"]{--ff:"Atkinson Hyperlegible","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+html[data-font="nunito"]{--ff:"Nunito","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+.segs{display:flex;gap:8px}.segs button{flex:1;min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;text-align:center;line-height:1.1;padding:4px}
+.segs button.on,.fpick.on{border-color:var(--cta);box-shadow:inset 0 0 0 1.5px var(--cta)}
+.fpick{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;background:var(--card);font-size:1.1rem}.fpick+.fpick{margin-top:8px}.fpick small{color:var(--mut);font-size:.85rem}
+.prev{margin:16px 0 4px;padding:14px 16px;border-radius:18px;background:var(--soft);font-size:1.06rem}
+</style>
+<style>
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 12px 6px;flex:none;border-bottom:1px solid var(--line)}
+.steps div{font-size:.75rem;color:var(--mut);text-align:center}
+.steps div:before{content:"";display:block;height:4px;border-radius:2px;background:var(--line);margin-bottom:4px}
+.steps .done:before{background:var(--ok)}.steps .on{color:var(--fg);font-weight:700}.steps .on:before{background:var(--cta)}
+.scr{flex:1;overflow-y:auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.scr>*{flex-shrink:0}
+.foot{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;background:var(--bg);flex:none}
+.foot[hidden]{display:none}
+.foot .amt{flex:1;line-height:1.2}.foot .amt b{font-size:1.35rem;display:block}.foot .amt button{font-size:.85rem;color:var(--mut);text-decoration:underline;min-height:28px}
+.foot .cta{width:auto;flex:none;max-width:64%}
+.foot .amt:empty+.cta{flex:1;max-width:none}
+.tip{display:flex;gap:10px;align-items:flex-start}
+.tip p{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:10px 14px;font-size:1rem;line-height:1.45;flex:1}
+.say{display:flex;gap:8px}.ib.go{width:52px;height:52px;background:var(--cta);color:var(--ctafg);border:0;font-size:1.3rem}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}.sec-h h3{margin:0;font-size:1.1rem}
+.dt{flex:none;min-width:84px;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center;background:var(--card)}
+.dt small{display:block;font-size:.8rem;color:var(--mut)}.dt b{font-size:1rem}.dt b.lo{color:var(--ok)}
+.dt.on{border:2px solid var(--cta);background:var(--brandsoft)}
+.place{flex:none;width:140px;height:108px;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-align:left;background:linear-gradient(170deg,#6387b9,#192b43)}
+.place:nth-child(2){background:linear-gradient(170deg,#a7c25b,#252f00)}.place:nth-child(3){background:linear-gradient(170deg,#ef6838,#4e1300)}.place:nth-child(4){background:linear-gradient(170deg,#9081ba,#2b2244)}.place:nth-child(5){background:linear-gradient(170deg,#d89e1e,#392600)}
+.place b{font-size:1.05rem}.place small{font-size:.85rem;opacity:.92}
+#chat{display:none}
+</style></head>
+<body><div id="app">
+<header class="top" id="top"></header>
+<nav class="steps" id="steps" aria-label="Progress"></nav>
+<div id="chat"></div>
+<main class="scr" id="scr"></main>
+<footer class="foot" id="foot" hidden></footer>
+</div>
+<script>
+let HOME='LKO';const uname=()=>(window.KAJU_PROFILE?.name||'Rakesh').split(' ')[0];
+const CITIES=[
+['LKO','Lucknow','Chaudhary Charan Singh',['lucknow'],0],
+['DEL','Delhi','Indira Gandhi (main)',['delhi','new delhi','dilli','dehli'],1],
+['BOM','Mumbai','Chhatrapati Shivaji (main)',['mumbai','bombay','bambai'],1],
+['BLR','Bengaluru','Kempegowda',['bengaluru','bangalore','banglore','bangaluru','bengaluru','blr'],0],
+['HYD','Hyderabad','Rajiv Gandhi',['hyderabad','hydrabad'],0],
+['MAA','Chennai','Chennai',['chennai','madras','chenai'],0],
+['CCU','Kolkata','Netaji Subhas',['kolkata','calcutta','calcuta'],0],
+['PNQ','Pune','Pune',['pune'],0],
+['GOI','Goa','Dabolim',['goa'],0],
+['GOX','North Goa','Mopa',['mopa','north goa'],0],
+['JAI','Jaipur','Jaipur',['jaipur'],0],
+['AMD','Ahmedabad','Sardar Vallabhbhai Patel',['ahmedabad','ahmdabad','amdavad'],0],
+['PAT','Patna','Jay Prakash Narayan',['patna'],0],
+['VNS','Varanasi','Lal Bahadur Shastri',['varanasi','banaras','kashi','varansi'],0],
+['IXC','Chandigarh','Chandigarh',['chandigarh'],0],
+['DED','Dehradun','Jolly Grant',['dehradun','mussoorie'],0],
+['SXR','Srinagar','Sheikh ul-Alam',['srinagar','kashmir','shrinagar'],0],
+['IXJ','Jammu','Jammu',['jammu'],0],
+['IXL','Leh','Kushok Bakula Rimpochee',['leh','ladakh'],0],
+['ATQ','Amritsar','Sri Guru Ram Dass Jee',['amritsar'],0],
+['DHM','Dharamshala','Kangra (Gaggal)',['dharamshala','dharamsala','mcleodganj'],0],
+['KUU','Kullu','Bhuntar',['kullu','bhuntar'],0],
+['AYJ','Ayodhya','Maharishi Valmiki',['ayodhya'],0],
+['GOP','Gorakhpur','Gorakhpur',['gorakhpur'],0],
+['IXD','Prayagraj','Prayagraj',['prayagraj','allahabad'],0],
+['AGR','Agra','Agra',['agra'],0],
+['UDR','Udaipur','Maharana Pratap',['udaipur'],0],
+['JDH','Jodhpur','Jodhpur',['jodhpur'],0],
+['IDR','Indore','Devi Ahilya Bai Holkar',['indore'],0],
+['BHO','Bhopal','Raja Bhoj',['bhopal'],0],
+['NAG','Nagpur','Dr. Babasaheb Ambedkar',['nagpur'],0],
+['RPR','Raipur','Swami Vivekananda',['raipur'],0],
+['IXR','Ranchi','Birsa Munda',['ranchi'],0],
+['BBI','Bhubaneswar','Biju Patnaik',['bhubaneswar','bhubaneshwar','puri'],0],
+['GAU','Guwahati','Lokpriya Gopinath Bordoloi',['guwahati','gauhati','assam'],0],
+['IXB','Bagdogra','Bagdogra',['bagdogra','siliguri'],0],
+['IXA','Agartala','Maharaja Bir Bikram',['agartala'],0],
+['IMF','Imphal','Bir Tikendrajit',['imphal'],0],
+['BDQ','Vadodara','Vadodara',['vadodara','baroda'],0],
+['STV','Surat','Surat',['surat'],0],
+['RAJ','Rajkot','Rajkot',['rajkot'],0],
+['IXU','Aurangabad','Aurangabad',['aurangabad','sambhajinagar'],0],
+['SAG','Shirdi','Shirdi',['shirdi'],0],
+['COK','Kochi','Cochin',['kochi','cochin','kerala'],0],
+['TRV','Thiruvananthapuram','Trivandrum',['thiruvananthapuram','trivandrum'],0],
+['IXE','Mangaluru','Mangaluru',['mangaluru','mangalore'],0],
+['CJB','Coimbatore','Coimbatore',['coimbatore'],0],
+['IXM','Madurai','Madurai',['madurai'],0],
+['TIR','Tirupati','Tirupati',['tirupati','tirumala'],0],
+['VTZ','Visakhapatnam','Visakhapatnam',['visakhapatnam','vizag'],0],
+['VGA','Vijayawada','Vijayawada',['vijayawada'],0],
+['IXZ','Port Blair','Veer Savarkar',['port blair','andaman'],0],
+['CMB','Colombo','Bandaranaike',['colombo','sri lanka','srilanka','shri lanka'],0,1],
+['DXB','Dubai','Dubai International',['dubai'],0,1],
+['KTM','Kathmandu','Tribhuvan',['kathmandu','nepal'],0,1],
+['BKK','Bangkok','Suvarnabhumi',['bangkok','thailand'],0,1],
+['SIN','Singapore','Changi',['singapore'],0,1],
+['MLE','Maldives','Velana (Male)',['maldives'],0,1],
+['KUL','Kuala Lumpur','Kuala Lumpur',['kuala lumpur','malaysia'],0,1],
+['LHR','London','Heathrow',['london'],0,1]];
+const NOAIR={mathura:['Delhi (DEL)','DEL','about 3 hours by road'],rishikesh:['Dehradun (DED)','DED','about 45 min by road'],haridwar:['Dehradun (DED)','DED','about 1 hour by road'],manali:['Kullu (KUU)','KUU','about 1.5 hours by road'],katra:['Jammu (IXJ)','IXJ','about 2 hours by road'],'vaishno devi':['Jammu (IXJ)','IXJ','about 2 hours by road to Katra'],gulmarg:['Srinagar (SXR)','SXR','about 1.5 hours by road'],pahalgam:['Srinagar (SXR)','SXR','about 2.5 hours by road'],darjeeling:['Bagdogra (IXB)','IXB','about 3 hours by road'],gangtok:['Bagdogra (IXB)','IXB','about 4 hours by road'],ooty:['Coimbatore (CJB)','CJB','about 3 hours by road'],munnar:['Kochi (COK)','COK','about 4 hours by road'],shimla:['Chandigarh (IXC)','IXC','about 3 hours by road'],kedarnath:['Dehradun (DED)','DED','then road and trek'],rameswaram:['Madurai (IXM)','IXM','about 3.5 hours by road']};
+const intl=c=>!!byCode(c)?.[5];
+const byCode=c=>CITIES.find(x=>x[0]===c);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const sod=d=>{d=new Date(d);d.setHours(0,0,0,0);return d};
+const TODAY=sod(new Date());
+const MAXD=(()=>{const d=new Date(TODAY);d.setMonth(d.getMonth()+11);return d})();
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return sod(x)};
+const fmt=d=>d?DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]:'';
+const inRange=d=>d>=TODAY&&d<=MAXD;
+const $=s=>document.querySelector(s);
+const chat=$('#chat');
+let S,LOG,STYLE='B';
+function fresh(){S={when:'',nonstop:false,names:null,from:HOME,fromGuess:true,to:null,going:null,trip:'one',ret:null,adults:1,kids:0,infants:0,cardEl:null,searched:false};LOG=[]}
+fresh();
+const log=(t,d)=>{LOG.push({t:new Date().toISOString().slice(11,19),e:t,d});try{localStorage.setItem('kaju-entry-log',JSON.stringify(LOG))}catch(e){}};
+function scroll(){chat.scrollTop=chat.scrollHeight}
+function msg(cls,t){const e=document.createElement('div');e.className='m '+cls;e.textContent=t;chat.appendChild(e);scroll();return e}
+function note(t){const e=document.createElement('div');e.className='note';e.textContent=t;chat.appendChild(e);scroll()}
+function kaju(t,delay=350){return new Promise(r=>{const e=document.createElement('div');e.className='m k dots';e.innerHTML='<span></span><span></span><span></span>';chat.appendChild(e);scroll();setTimeout(()=>{e.classList.remove('dots');e.textContent=t;scroll();r(e)},delay)})}
+function options(list){const w=document.createElement('div');w.className='opts';list.forEach(([label,fn,sec])=>{const b=document.createElement('button');b.className='opt'+(sec?' sec':'');b.textContent=label;b.onclick=()=>{w.remove();log('tap',label);fn()};w.appendChild(b)});chat.appendChild(w);scroll()}
+const whoText=()=>{const p=[];if(S.adults)p.push(S.adults===1&&!S.kids&&!S.infants?'Just me':S.adults+(S.adults>1?' adults':' adult'));if(S.kids)p.push(S.kids+(S.kids>1?' children':' child'));if(S.infants)p.push(S.infants+(S.infants>1?' infants':' infant'));return p.join(', ')};
+const cname=c=>c?byCode(c)?.[1]||c:'';
+function ready(){return S.from&&S.to&&S.going&&S.trip&&(S.trip==='one'||S.ret)}
+function chipHTML(label,val,key,hint){const empty=!val;return `<div class="row"><span class="l">${label}</span><button class="chip ${empty?'empty':''}" data-k="${key}">${empty?'Add':val}${hint?` <small>${hint}</small>`:''}</button></div>`}
+function renderCard(){
+ if(!S.cardEl){S.cardEl=document.createElement('div');S.cardEl.className='card';chat.appendChild(S.cardEl)}
+ if(STYLE==='B')renderB();else renderA();
+ S.cardEl.classList.remove('flash');void S.cardEl.offsetWidth;S.cardEl.classList.add('flash');scroll()}
+function dparts(d){return d?{big:d.getDate()+' '+MON[d.getMonth()],sub:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}:null}
+function renderB(){
+ const f=S.from?byCode(S.from):null,t=S.to?byCode(S.to):null,one=S.trip==='one';
+ const city=(c,k,lab,hint)=>`<button class="cb ${c?'':'empty need'}" data-k="${k}"><span class="lab">${lab}${hint?' · '+hint:''}</span><span class="big">${c?c[1]:'Choose city'}</span><span class="sub">${c?c[0]+' · '+c[2]+' airport':'Airport'}</span></button>`;
+ const g=dparts(S.going),r=dparts(S.ret);
+ let h=`<div class="seg2"><button data-trip="one" class="${one?'on':''}">One way</button><button data-trip="return" class="${one?'':'on'}">Return trip</button></div>`;
+ h+=`<div class="route">${city(f,'from','FROM',S.fromGuess?'your home city':'')}${city(t,'to','TO','')}<button class="swap" aria-label="Swap">⇅</button></div>`;
+ h+=`<div class="two"><button class="db ${g?'':'empty need'}" data-k="going"><span class="lab">Going on</span><span class="big">${g?g.big:'Add date'}</span><span class="sub">${g?g.sub:'&nbsp;'}</span></button>`;
+ h+=`<button class="db ${one?'off':(r?'':'empty need')}" data-k="ret"><span class="lab">Coming back</span><span class="big">${one?'+ Add return':(r?r.big:'Add date')}</span><span class="sub">${one?'&nbsp;':(r?r.sub:'&nbsp;')}</span></button></div>`;
+ h+=`<button class="tb" data-k="who"><span class="lab">Who's going</span><span class="big">${whoText()}</span></button>`;
+ h+=`<button class="cta" ${ready()?'':'disabled'}>Find flights</button>`;
+ S.cardEl.innerHTML=h;
+ S.cardEl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;log('field',k);if(k==='ret'&&one){S.trip='return';renderCard();}openPicker(k)});
+ S.cardEl.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{const v=b.dataset.trip;log('trip',v);S.trip=v;if(v==='one')S.ret=null;changed('Trip');if(v==='return'&&!S.ret)setTimeout(()=>calendar('ret'),200)});
+ S.cardEl.querySelector('.swap').onclick=()=>{const a=S.from;S.from=S.to;S.to=a;S.fromGuess=false;log('swap');changed('Swap')};
+ S.cardEl.querySelector('.cta').onclick=()=>{log('search');doSearch()};
+}
+function renderA(){
+ const f=S.from?cname(S.from)+' ('+S.from+')':'',t=S.to?cname(S.to)+' ('+S.to+')':'';
+ const fa=S.from&&byCode(S.from)[4]?'main airport':'';
+ let h='<h4>✈ FLIGHT · TAP ANYTHING TO CHANGE</h4>';
+ h+=chipHTML('From',f,'from',S.fromGuess?'your home city':fa);
+ h+=chipHTML('To',t,'to',S.to&&byCode(S.to)[4]?'main airport':'');
+ h+=chipHTML('Going',S.going?fmt(S.going):'','going');
+ h+=chipHTML('Trip',S.trip?(S.trip==='one'?'One way':'Return'):'','trip');
+ if(S.trip==='return')h+=chipHTML('Return',S.ret?fmt(S.ret):'','ret');
+ h+=chipHTML('Who',whoText(),'who');
+ h+=`<button class="cta" ${ready()?'':'disabled'}>${S.searched?'Search again':'Find flights'}</button>`;
+ S.cardEl.innerHTML=h;
+ S.cardEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{log('chip',b.dataset.k);openPicker(b.dataset.k)});
+ S.cardEl.querySelector('.cta').onclick=()=>{log('search',{...S,cardEl:0});doSearch()};
+ // highlight what's still needed
+ S.cardEl.querySelectorAll('.chip.empty').forEach(c=>c.classList.add('need'));
+ scroll();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function doSearch(){
+ S.searched=true;renderCard();
+ const el=document.createElement('div');el.className='load';
+ el.innerHTML=`<div class="rt"><b>${S.from}</b><div class="track"><i>✈</i></div><b>${S.to}</b></div><small>${fmt(S.going)}${S.trip==='return'?' · '+fmt(S.ret):''} · ${whoText().toLowerCase()}</small>`;
+ chat.appendChild(el);scroll();
+ await wait(1800);
+ const r=document.createElement('div');r.className='res';
+ r.innerHTML=`<b>3 flights found</b>${cname(S.from)} → ${cname(S.to)} · flight cards come next (Entry prototype ends here)`;
+ el.replaceWith(r);scroll();
+}
+function closeSheet(){document.querySelectorAll('.scrim').forEach(e=>e.remove())}
+function sheet(title,bodyFn,foot){
+ closeSheet();const s=document.createElement('div');s.className='scrim';
+ s.innerHTML=`<div class="sheet"><h3>${title}</h3><div class="body"></div>${foot||''}</div>`;
+ s.onclick=e=>{if(e.target===s)closeSheet()};$('#app').appendChild(s);
+ bodyFn(s.querySelector('.body'),s);return s}
+let after=null; // what to do after a field changes
+function changed(what){
+ const was=S.searched;renderCard();
+ if(was&&ready())doSearch()
+}
+function pickCity(key,asked){
+ sheet(key==='from'?'From where?':'To where?',(b)=>{
+  const inp=document.createElement('input');inp.className='s';inp.placeholder='Search city';b.appendChild(inp);
+  const list=document.createElement('div');b.appendChild(list);
+  const draw=()=>{const q=inp.value.toLowerCase();list.innerHTML='';CITIES.filter(c=>!q||c[3].some(a=>a.includes(q))||c[1].toLowerCase().includes(q)).forEach(c=>{const x=document.createElement('button');x.className='city';x.innerHTML=`<span>${c[1]} <small>${c[0]}</small></span><small>${c[4]?'main airport':''}</small>`;x.onclick=()=>{S[key]=c[0];if(key==='from')S.fromGuess=false;closeSheet();log('city',{key,v:c[0]});afterCity(key)};list.appendChild(x)})};
+  inp.oninput=draw;draw();if(!asked)setTimeout(()=>inp.focus(),50)})}
+function afterCity(key){
+ if(S.from&&S.to&&S.from===S.to){renderCard();sameCity();return}
+ changed(key==='from'?'From':'To')}
+function sameCity(){
+ kaju(`${cname(S.from)} to ${cname(S.to)}? Which one is wrong?`).then(()=>options([['Change From',()=>pickCity('from')],['Change To',()=>pickCity('to')]]))}
+function calendar(key){
+ const min=key==='ret'&&S.going?S.going:TODAY;
+ const cur=key==='ret'?S.ret:S.going;
+ sheet(key==='ret'?'Return date':'Going date',(b)=>{
+  let d=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+  for(let m=0;m<12;m++){
+   const first=new Date(d.getFullYear(),d.getMonth()+m,1);
+   const h=document.createElement('div');h.className='mon';h.textContent=MON[first.getMonth()]+' '+first.getFullYear();b.appendChild(h);
+   const g=document.createElement('div');g.className='grid';DOW.forEach(n=>{const x=document.createElement('div');x.className='dn';x.textContent=n[0];g.appendChild(x)});
+   for(let i=0;i<first.getDay();i++)g.appendChild(document.createElement('div'));
+   const dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+   for(let i=1;i<=dim;i++){const dt=new Date(first.getFullYear(),first.getMonth(),i);const x=document.createElement('button');x.className='d';x.textContent=i;
+    x.disabled=dt<min||dt>MAXD;if(+dt===+TODAY)x.classList.add('today');if(cur&&+dt===+cur)x.classList.add('sel');
+    x.onclick=()=>{S[key==='ret'?'ret':'going']=dt;if(key==='going'&&S.ret&&S.ret<dt)S.ret=null;closeSheet();log('date',{key,v:dt.toISOString().slice(0,10)});changed(key==='ret'?'Return':'Going');if(key==='going'&&S.trip==='return'&&!S.ret)setTimeout(()=>calendar('ret'),250)};g.appendChild(x)}
+   b.appendChild(g)}
+  const c=b.querySelector('.sel');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)})}
+function pickTrip(){
+ sheet('One way or return?',(b)=>{
+  const w=document.createElement('div');w.className='seg';
+  [['one','One way'],['return','Return']].forEach(([v,l])=>{const x=document.createElement('button');x.className='opt'+(S.trip===v?' on':'');x.textContent=l;x.onclick=()=>{S.trip=v;if(v==='one')S.ret=null;closeSheet();log('trip',v);changed('Trip');if(v==='return'&&!S.ret)setTimeout(()=>calendar('ret'),250)};w.appendChild(x)});b.appendChild(w)})}
+function pickWho(){
+ sheet('Who is flying?',(b)=>{
+  const draw=()=>{b.innerHTML='';[['adults','Adults','12 years and older',1],['kids','Children','2 to 11 years',0],['infants','Infants','Under 2, on lap',0]].forEach(([k,l,sub,min])=>{
+   const r=document.createElement('div');r.className='step';r.innerHTML=`<div>${l}<small>${sub}</small></div><div class="ctr"><button aria-label="Less">−</button><b>${S[k]}</b><button aria-label="More">+</button></div>`;
+   const [m,p]=r.querySelectorAll('button');
+   m.onclick=()=>{if(S[k]>min){S[k]--;draw()}};
+   p.onclick=()=>{if(k==='infants'&&S.infants>=S.adults)return;if(S[k]<9){S[k]++;draw()}};
+   b.appendChild(r)})};
+  draw()},`<button class="cta" id="whoDone">Done</button>`).querySelector('#whoDone').onclick=()=>{closeSheet();log('who',whoText());changed('Who')}}
+function openPicker(k){if(k==='from'||k==='to')pickCity(k);else if(k==='going')calendar('going');else if(k==='ret')calendar('ret');else if(k==='trip')pickTrip();else pickWho()}
+
+// ---------- understanding typed text ----------
+function findCities(t){
+ const out=[];
+ CITIES.forEach(c=>c[3].forEach(a=>{const re=new RegExp('\\b'+a+'\\b','g');let m;while((m=re.exec(t)))out.push({code:c[0],i:m.index,len:a.length})}));
+ Object.keys(NOAIR).forEach(a=>{const i=t.indexOf(a);if(i>=0)out.push({noair:a,i,len:a.length})});
+ return out.sort((a,b)=>a.i-b.i)}
+function parseDate(t){
+ // returns {date}|{vague:[dates]}|{bad:true}|null
+ let m;
+ if(/\byesterday\b|\blast (week|month)\b/.test(t))return{bad:true};
+ if(/\bday after( tomorrow)?\b|\bparso\b/.test(t))return{date:addD(TODAY,2)};
+ if(/\btomorrow\b|\bkal\b/.test(t))return{date:addD(TODAY,1)};
+ if(/\btoday\b|\baaj\b/.test(t))return{date:TODAY};
+ if(/after diwali/.test(t)){return{vague:[new Date(2027,9,30),new Date(2027,9,31),new Date(2027,10,1)].map(sod)}}
+ if(/(before|for|at) diwali/.test(t)){return{vague:[new Date(2027,9,25),new Date(2027,9,26),new Date(2027,9,27)].map(sod)}}
+ if(/weekend/.test(t)){let d=TODAY;while(d.getDay()!==6)d=addD(d,1);return{vague:[addD(d,-1),d,addD(d,1)]}}
+ if(/next week/.test(t)){let d=addD(TODAY,1);while(d.getDay()!==1)d=addD(d,1);return{vague:[d,addD(d,1),addD(d,2)]}}
+ const mp=MONL.map(x=>x.slice(0,3)).join('|');
+ let re=new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s*)?('+mp+')[a-z]*(?:\\s*(\\d{4}))?','');
+ m=t.match(re);let day,mon,yr;
+ if(m){day=+m[1];mon=MONL.findIndex(x=>x.startsWith(m[2]));yr=m[3]?+m[3]:0}
+ else{re=new RegExp('\\b('+mp+')[a-z]*\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b');m=t.match(re);if(m){mon=MONL.findIndex(x=>x.startsWith(m[1]));day=+m[2];yr=0}}
+ if(day!==undefined){
+  if(day<1||day>new Date(2001,mon+1,0).getDate()+(mon===1))return{bad:true};// 31 Feb, 31 Apr
+  let d=new Date(yr||TODAY.getFullYear(),mon,day);if(d.getDate()!==day)return{bad:true};
+  if(!yr&&d<TODAY)d=new Date(TODAY.getFullYear()+1,mon,day);
+  d=sod(d);return inRange(d)?{date:d}:{bad:true}}
+ m=t.match(/\b(\d{1,2})(?:st|nd|rd|th)\b/);
+ if(m){const dd=+m[1];let d=new Date(TODAY.getFullYear(),TODAY.getMonth(),dd);if(d<TODAY)d=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,dd);d=sod(d);return inRange(d)?{date:d}:{bad:true}}
+ return null}
+const REL={papa:'Papa',dad:'Papa',father:'Papa',pitaji:'Papa',mummy:'Mummy',mom:'Mummy',mother:'Mummy',maa:'Mummy',daughter:'Daughter',beti:'Daughter',riya:'Daughter'};
+function parseWho(t){
+ let a=null,k=0,i=0,found=false;
+ const names=[...new Set((t.match(/\b(papa|dad|father|pitaji|mummy|mom|mother|maa|daughter|beti|riya)\b/g)||[]).map(w=>REL[w]))];
+ const others=(t.match(/\b(wife|husband|friend|brother|sister|son|partner|bhai|didi)\b/g)||[]).length;
+ const self=/\b(me|i|myself|we|us|main|hum)\b|\bwith\b/.test(t)||!/\bfor\b/.test(t);
+ if(names.length+others){a=names.length+others+(self?1:0);found=true}
+ let m0=t.match(/\bhum (do|teen|char|chaar)\b/);if(m0){a={do:2,teen:3,char:4,chaar:4}[m0[1]];found=true}
+ if(/\b(akela|akeli)\b/.test(t)){a=1;found=true}
+ let m=t.match(/(\d+)\s*(?:people|persons|passengers|adults|of us|tickets)/);if(m){a=+m[1];found=true}
+ m=t.match(/family of (\d+)/);if(m){a=+m[1];found=true}
+ m=t.match(/(\d+|a|one|two)\s*(?:kids?|child(?:ren)?)/);if(m){k=({a:1,one:1,two:2})[m[1]]||+m[1];found=true;if(a===null)a=1}
+ m=t.match(/(\d+|a|one)?\s*(?:baby|infant)/);if(m){i=m[1]&&!isNaN(m[1])?+m[1]:1;found=true;if(a===null)a=1}
+ if(/\bme and\b/.test(t)&&a===null){a=2;found=true}
+ if(/\bjust me\b|\balone\b|\bsolo\b/.test(t)){a=1;k=0;i=0;found=true}
+ return found?{adults:a||1,kids:k,infants:i,names:names.length?(self?['You',...names]:names):null}:null}
+function understand(raw){
+ const t=raw.toLowerCase();const r={};
+ const cs=findCities(t);
+ const pre=i=>t.slice(Math.max(0,i-8),i);
+ let from=null,to=null;
+ const homeGo=/going home|go home|back home/.test(t);
+ cs.forEach(c=>{const p=pre(c.i);
+  if(/from\s*$/.test(p)||/\bfrom\b[^.]*$/.test(t.slice(0,c.i))&&!/\bto\b\s*$/.test(p)&&!from&&/from/.test(t.slice(0,c.i)))from=from||c;
+  else if(/\bto\s*$/.test(p)||/\bto\b[^.]*$/.test(t.slice(0,c.i)))to=to||c});
+ if(!from&&!to){const cc=cs.filter(c=>true);
+  if(cc.length>=2){from=cc[0];to=cc[1]}else if(cc.length===1)to=cc[0]}
+ else if(from&&!to){const rest=cs.filter(c=>c!==from);if(rest.length)to=rest[0]}
+ else if(to&&!from){const rest=cs.filter(c=>c!==to&&c.i<to.i);if(rest.length)from=rest[0]}
+ if(from)r.from=from;if(to)r.to=to;
+ if(homeGo){r.homeGo=true}
+ // return / going split
+ let goText=t,retText='';
+ const sp=t.search(/\b(returning|coming back|back on|come back|return on|return(?!\s+(ticket|trip|flight|journey)))\b/);
+ if(sp>=0){goText=t.slice(0,sp);retText=t.slice(sp);r.trip='return'}
+ if(/\bround trip|two way|return ticket|and return|with return\b/.test(t))r.trip='return';
+ if(/\bone[- ]?way\b|\bsingle\b/.test(t))r.trip='one';
+ const g=parseDate(goText);if(g)r.going=g;
+ if(retText){const rr=parseDate(retText);if(rr)r.ret=rr}
+ const w=parseWho(t);if(w)r.who=w;
+ if(/same as last time|same trip|like last time/.test(t))r.repeat=true;
+ const w2=goText.match(/\b(early morning|morning|afternoon|evening|night)\b/);if(w2)r.when=w2[1][0].toUpperCase()+w2[1].slice(1);
+ if(/non[- ]?stop|direct flight/.test(t))r.nonstop=true;
+ if(/\b(i('ll| will| am|'m)? also|me too|add me|i will come|i'll come)\b/.test(t))r.addMe=true;
+ if(/\b(flight|ticket|book|plane|fly|jaana|jana)\b/.test(t))r.intent=true;
+ return r}
+let busy=false;
+async function handle(raw){
+ log('typed',raw);msg('u',raw);
+ const r=understand(raw);
+ const had=S.searched;
+ let did=false,bad=false,askDate=null,noair=null;
+ if(r.repeat){S.from='LKO';S.fromGuess=false;S.to='BLR';S.adults=1;S.kids=0;S.infants=0;did=true}
+ if(r.from&&!r.from.noair){S.from=r.from.code;S.fromGuess=false;did=true}
+ if(r.to){if(r.to.noair)noair=r.to.noair;else{S.to=r.to.code;did=true}}
+ if(r.homeGo){S.to=HOME;S.from=(r.from&&!r.from.noair)?r.from.code:null;S.fromGuess=false;did=true}
+ if(r.trip){S.trip=r.trip;if(r.trip==='one')S.ret=null;did=true}
+ let over=false,said=[];const was={...S};
+ if(r.who){if(r.who.adults+r.who.kids>9||r.who.infants>r.who.adults)over=true;else{S.adults=r.who.adults;S.kids=r.who.kids;S.infants=r.who.infants;S.names=r.who.names;did=true}}
+ if(r.addMe&&!r.who&&S.names&&S.names.includes('You')){await kaju("You're already on this trip.");return}
+ if(r.addMe&&!r.who){if(S.adults+S.kids>=9)over=true;else{S.adults++;S.names=['You',...(S.names||[]).filter(x=>x!=='You')];did=true;said.push('added you, '+whoText().toLowerCase()+' now')}}
+ if(r.when){S.when=r.when;did=true;said.push(r.when.toLowerCase()+' flights first')}
+ if(r.nonstop){S.nonstop=true;did=true;said.push('non-stop only')}
+ if(r.going){if(r.going.date){S.going=r.going.date;did=true}else if(r.going.vague)askDate=r.going.vague;else if(r.going.bad)bad='going'}
+ if(r.ret){if(r.ret.date){S.ret=r.ret.date;did=true}else if(r.ret.bad)bad='ret'}
+ if(S.trip==='return'&&S.going&&S.ret&&S.ret<S.going){S.ret=null;bad='ret'}
+ // from guess when only destination given
+ if(!S.from&&!r.homeGo&&S.to&&!r.from){S.from=HOME;S.fromGuess=true}
+ if(over){await kaju('Kaju can book up to 9 people at once, and one baby per adult. Shall we book 9 now and the rest after?');return}
+ if(!did&&!askDate&&!bad&&!noair&&r.intent){if(typeof nudge==='function')nudge('Sure!');else await kaju('Sure! Where are we going?');return}
+ if(!did&&!askDate&&!bad&&!noair){
+  log('not_understood',raw);
+  await kaju('Not sure about that. Try "Lucknow to Bengaluru, 28 Dec", or fill the card.');
+  return}
+ if(!S.cardEl||had||true){/* one card, updated in place */}
+   renderCard();
+ if(did&&had&&ready()&&!noair&&!askDate&&!bad&&S.from!==S.to){
+  if(+was.going!==+S.going)said.unshift('changed to '+fmt(S.going));if(was.adults+was.kids!==S.adults+S.kids&&!r.addMe)said.unshift(whoText().toLowerCase()+' now');
+  await kaju((said.length?said.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'Got it. ')+'Your other choices stay. Searching again.');await doSearch()}
+ else if(said.length&&r.addMe)await kaju(said.join(', ').replace(/^./,c=>c.toUpperCase())+'.');
+ if(S.from&&S.to&&S.from===S.to){sameCity();return}
+ if(noair){const n=NOAIR[noair];await kaju(`No airport in ${noair[0].toUpperCase()+noair.slice(1)}. Nearest: ${n[0]}, ${n[2]}.`);
+  options([['Use '+n[0],()=>{S.to=n[1];if(!S.from)S.from=HOME;renderCard();changed('To')}],['Show trains and buses',()=>kaju('Trains and buses come later.')],['Pick another city',()=>pickCity('to')]]);return}
+ if(askDate){await kaju('Which day?');options([...askDate.map(d=>[fmt(d),()=>{S.going=d;changed('Going');if(S.trip==='return'&&!S.ret)calendar('ret')}]),['Other date',()=>calendar('going'),1]]);return}
+ if(bad){log('bad_date',bad);calendar(bad);return}
+}
+
+</script>
+<script>
+// Shared by A and B: money, flights, seats, people sheets, settings, tester tools. Needs core.js first.
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const mod=m=>((m%1440)+1440)%1440;
+const t12=m=>{m=mod(m);let h=Math.floor(m/60);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m%60).padStart(2,'0')+' '+ap};
+const part=m=>{const h=Math.floor(mod(m)/60);return h<6?['🌙','Early morning']:h<12?['🌅','Morning']:h<17?['☀️','Afternoon']:h<21?['🌇','Evening']:['🌙','Night']};
+const durW=m=>(Math.floor(m/60)?Math.floor(m/60)+' hr ':'')+(m%60?m%60+' min':'');
+const AIR=[['IndiGo','6E','#1b2a8a'],['Air India','AI','#c8102e'],['Akasa Air','QP','#f26b21'],['Air India Express','IX','#d4202a'],['SpiceJet','SG','#e2231a']];
+function hash(x){let h=2166136261;for(const c of String(x)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function genFlights(a,b,date){
+ const r=rng(hash(a+b+date.getTime()));const far=intl(a)||intl(b);const bp=(2600+Math.floor(r()*3200))*(far?2.6:1);const hub=c=>['DEL','BOM','BLR','HYD','MAA','CCU','GOI','AMD','PNQ','COK'].includes(c),must=!hub(a)&&!hub(b);const slots=[290,360,420,505,560,650,780,900,1020,1110,1230,1350];const out=[];
+ for(let i=0;i<10;i++){const al=AIR[Math.floor(r()*AIR.length)];const d0=(far?150:70)+Math.floor(r()*100);const stop=must||r()<.2;const nobag=r()<.3;
+  out.push({al:al[0],color:al[2],no:al[1]+' '+(100+Math.floor(r()*880)),dep:slots[Math.floor(r()*slots.length)]+Math.floor(r()*6)*5,dur:stop?d0+95:d0,stop,...(must&&{via:'Delhi'}),bag:!nobag,price:Math.round((bp*(.85+r()*.5)*(nobag?.9:1)-(stop?400:0))/10)*10})}
+ out.sort((x,y)=>x.dep-y.dep);out.forEach((f,i)=>f.id=i);
+ const good=out.filter(f=>!f.stop&&f.dep>=360&&f.dep<1260),pool=good.length?good:out,score=f=>f.price+f.dur*10+(f.bag?0:1950);
+ const best=pool.reduce((x,y)=>score(y)<score(x)?y:x),cheap=out.reduce((x,y)=>y.price<x.price?y:x),fast=out.reduce((x,y)=>y.dur<x.dur?y:x);
+ [[best,"Kaju's pick"],[cheap,'Lowest price'],[fast,'Shortest flight']].forEach(([f,t])=>{if(!f.why)f.why=t});
+ const top=[...new Set([best,cheap,fast])];for(const f of out){if(top.length>=3)break;if(!top.includes(f)&&(!f.stop||must))top.push(f)}
+ return{all:out,top}}
+const RECENT=[['Delhi','DEL'],['Bengaluru','BLR'],['Goa','GOI'],['Mumbai','BOM']];
+const PEOPLE0=[{n:'Rakesh Sharma',r:'You',age:45},{n:'Mohan Sharma',r:'Papa',age:64},{n:'Sunita Sharma',r:'Mummy',age:58},{n:'Riya Sharma',r:'Daughter',age:19,student:true}];
+let PEOPLE=PEOPLE0.map(p=>({...p})),M=null,MODE=0;
+const MODES=['Everything works','Price goes up before paying','Payment fails','Paid, but ticket not issued'];
+const pax=()=>S.adults+S.kids+S.infants;
+// who to tick: the people the user named, else the usual travellers
+const preset=()=>{const by=S.names?PEOPLE.filter(p=>S.names.includes(p.r)):[];return by.length?by:PEOPLE.slice(0,Math.min(pax(),PEOPLE.length))};
+function newTrip(){const o=M,legs=[{from:S.from,to:S.to,date:S.going}];if(S.trip==='return')legs.push({from:S.to,to:S.from,date:S.ret});
+ return M={legs,fl:[],sel:[],ft:legs.map(()=>'saver'),seatMode:legs.map(()=>'any'),seats:legs.map(()=>({})),people:[],bag:0,meal:'none',method:'gpay',rise:0,riseDone:0,phone:window.KAJU_LIVE?(window.KAJU_PROFILE?.phone||''):'+91 98765 43210',gst:null},o&&Object.assign(M,{bag:o.bag,meal:o.meal,phone:o.phone,gst:o.gst,people:o.people.length===pax()?o.people:[]}),M}
+// money: every price shown is for everyone, taxes included
+const disc=p=>!p?1:p.age>=60?.94:p.student?.92:1;
+const fareName=p=>p&&p.age>=60?'senior fare':p&&p.student?'student fare':'';
+const flexi=li=>M.ft[li]==='flexi';
+const base=(f,li,ft)=>Math.round(f.price*((ft||M.ft[li])==='flexi'?1.12:1)/10)*10;
+const ppx=(f,li,p,ft)=>Math.round(base(f,li,ft)*disc(p)/10)*10;
+const fliers=()=>M.people.length?M.people.filter(p=>p.age>=2):Array(S.adults+S.kids).fill(null);
+const babies=()=>M.people.length?M.people.filter(p=>p.age<2).length:S.infants;
+const legTotal=(f,li,ft)=>fliers().reduce((t,p)=>t+ppx(f,li,p,ft),0)+babies()*1500;
+const legSave=(f,li)=>fliers().reduce((t,p)=>t+base(f,li)-ppx(f,li,p),0);
+const legsTotal=()=>M.sel.reduce((t,f,i)=>t+(f?legTotal(f,i):0),0);
+const noBag=()=>M.sel.some((f,i)=>f&&!f.bag&&!flexi(i));
+const bagPrice=()=>noBag()?1950:3600;
+const MEAL={none:['No meal',0],veg:['Veg meal',350],nv:['Non-veg meal',400]};
+const seatsTotal=()=>M.seats.reduce((t,l)=>t+Object.values(l).reduce((a,x)=>a+x.price,0),0);
+const bagTotal=()=>M.bag?bagPrice()*fliers().length:0;
+const mealTotal=()=>M.meal==='none'?0:M.sel.reduce((t,f,i)=>t+(flexi(i)?0:MEAL[M.meal][1]*fliers().length),0);
+const grand=()=>legsTotal()+seatsTotal()+bagTotal()+mealTotal()+(M.rise||0);
+function priceRows(){
+ const n=fliers().length;let h=M.sel.map((f,i)=>f?`<div class="pr"><span>${M.legs[i].from} → ${M.legs[i].to} · ${n} × ${inr(base(f,i))}</span><span>${inr(n*base(f,i))}</span></div>`:'').join('');
+ const sv=M.sel.reduce((t,f,i)=>t+(f?legSave(f,i):0),0);if(sv)h+=`<div class="pr save"><span>Senior / student discount</span><span>−${inr(sv)}</span></div>`;
+ const nb=babies()*M.sel.filter(Boolean).length;if(nb)h+=`<div class="pr"><span>Baby on lap × ${babies()}</span><span>${inr(nb*1500)}</span></div>`;
+ if(seatsTotal())h+=`<div class="pr"><span>Seats</span><span>${inr(seatsTotal())}</span></div>`;
+ if(bagTotal())h+=`<div class="pr"><span>Extra bag</span><span>${inr(bagTotal())}</span></div>`;
+ if(mealTotal())h+=`<div class="pr"><span>${MEAL[M.meal][0]}s</span><span>${inr(mealTotal())}</span></div>`;
+ if(M.rise)h+=`<div class="pr"><span>Airline raised the price</span><span>${inr(M.rise)}</span></div>`;
+ return h+`<div class="pr"><span>Taxes and fees</span><span>Included</span></div><div class="pr t"><span>Total</span><span>${inr(grand())}</span></div>`}
+function breakdown(){sheet('What you pay',b=>{b.innerHTML=priceRows()})}
+// pieces of UI
+function flHTML(f,li,on,why=f.why){const [ic,pt]=part(f.dep),arr=f.dep+f.dur,n=fliers().length+babies();
+ const odd=f.dep<330?'Very early start':f.dep>=1320?'Late at night':'';
+ return `<button class="fl ${on?'sel':''}" data-i="${f.id}" aria-pressed="${!!on}"><div class="fl-a"><span>${ic} ${pt}</span><span><i style="background:${f.color}"></i>${f.al}</span></div>
+ <div class="fl-t">${t12(f.dep)} <span>→</span> ${t12(arr)}${arr>=1440?' <small>next day</small>':''}</div>
+ <div class="fl-m">${durW(f.dur)} · ${f.stop?'1 stop on the way'+(f.via?' via '+f.via:''):'Non-stop'}</div>
+ <div class="fl-b"><span class="badges">${f.bag?'<span class="badge ok">✓ 15 kg bag</span>':'<span class="badge bad">✗ No check-in bag</span>'}${odd?`<span class="badge warn">${odd}</span>`:''}${why?`<span class="badge brand">${why}</span>`:''}</span><span class="fl-p"><b>${inr(legTotal(f,li))}</b><small>${n>1?(n===2?'for both':'for all '+n):'taxes included'}</small></span></div></button>`}
+function choiceHTML(k,title,sub,amt,on){return `<button class="choice ${on?'on':''}" data-c="${k}" aria-pressed="${!!on}"><span class="rd"></span><span class="tx"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${amt?`<span class="amt">${amt}</span>`:''}</button>`}
+function fareChoices(f,li){const sv=base(f,li,'saver'),fx=base(f,li,'flexi'),n=fliers().length;
+ return choiceHTML('saver','No, keep it cheap',`If you cancel, ${sv>3500?`you get back ${inr(sv-3500)} of ${inr(sv)} each`:'you get nothing back'}. Changing the date costs ${inr(2250)}.`,inr(legTotal(f,li,'saver')),M.ft[li]==='saver')
+  +choiceHTML('flexi','Yes, keep it flexible',`Change the date once for free. Cancel and get back ${inr(fx-1500)} each. Seat and meal free.`,'+'+inr((fx-sv)*n),M.ft[li]==='flexi')}
+const PAY=[['gpay','GPay','Used last time'],['phonepe','PhonePe',''],['paytm','Paytm',''],['card','Card or net banking','']];
+const PAYN={gpay:'GPay',phonepe:'PhonePe',paytm:'Paytm',card:'card'};
+const upiHTML=()=>`<div class="upi">${PAY.map(([k,l,s])=>`<button class="${M.method===k?'on':''}" data-pm="${k}" aria-pressed="${M.method===k}"><span>${l}</span>${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
+function tripSummary(){const row=(ic,b,s)=>`<div class="srow2"><span class="ic">${ic}</span><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div></div>`;
+ let h='<div>';M.sel.forEach((f,i)=>{const l=M.legs[i];h+=row('✈️',`${cname(l.from)} → ${cname(l.to)}`,`${fmt(l.date)} · ${t12(f.dep)} to ${t12(f.dep+f.dur)} · ${f.al}${f.stop?' · 1 stop'+(f.via?' via '+f.via:''):''}`)});
+ h+=row('👥',M.people.map(p=>p.n.split(' ')[0]).join(', '),M.people.filter(fareName).map(p=>p.n.split(' ')[0]+': '+fareName(p)).join(' · '));
+ h+=row('💺',M.seats.map((l,i)=>Object.keys(l).length?M.legs[i].from+' → '+M.legs[i].to+': '+Object.values(l).map(x=>x.id).join(', '):'').filter(Boolean).join(' · ')||'Any free seat','');
+ h+=row('🧳',M.bag?(noBag()?'15 kg check-in bag each (added)':'25 kg check-in bag each (10 kg added)'):noBag()?'Cabin bag only (7 kg)':'15 kg check-in + 7 kg cabin bag each','');
+ h+=row('🍱',MEAL[M.meal][0],'');
+ h+=row('↩️',M.ft.every(x=>x==='flexi')?'Flexible fare':'Cheaper fare',M.ft.every(x=>x==='flexi')?'Change the date once for free':'Changing the date costs '+inr(2250)+' + any price difference');
+ return h+'</div>'}
+const pnrOf=()=>Array.from({length:6},(_,i)=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[hash(M.people.map(p=>p.n).join()+i+M.sel[0].no)%32]).join('');
+function bookedHTML(){const l0=M.legs[0],f0=M.sel[0],skipped=M.seatMode.some(m=>m==='any');
+ let h=`<div class="tkt"><div class="hd"><span>✓ Booked</span><span>${inr(grand())} paid</span></div><div class="bd">`;
+ M.sel.forEach((f,i)=>{const l=M.legs[i];h+=`<div class="leg2"><div><b>${l.from}</b><small>${t12(f.dep)}</small></div><div class="mid"><small>${fmt(l.date)}</small>✈ ${f.al}</div><div class="r"><b>${l.to}</b><small>${t12(f.dep+f.dur)}</small></div></div>`});
+ h+=`<div class="pn"><span>${M.people.map(p=>p.n.split(' ')[0]).join(', ')}</span><span>PNR <b>${pnrOf()}</b></span></div></div></div>`;
+ h+=`<div class="card"><h3>What happens next</h3><ul class="tl">
+ <li><span class="ic">✓</span><div><b>Ticket sent</b><small>On WhatsApp ${M.phone} and email</small></div></li>
+ <li><span class="ic">⏰</span><div><b>${fmt(addD(l0.date,-2))}: web check-in opens</b><small>I'll remind you${skipped?' and help you pick seats':''}</small></div></li>
+ <li><span class="ic">🚕</span><div><b>${fmt(addD(l0.date,-1))}: cab to the airport?</b><small>I'll ask you the evening before</small></div></li>
+ <li><span class="ic">🏠</span><div><b>Leave home by ${t12(f0.dep-150)}</b><small>So you reach the airport 2 hours early</small></div></li></ul></div>
+ <div class="row2" style="margin-top:0"><button class="btn2">Share on WhatsApp</button><button class="btn2">Add to calendar</button></div>`;return h}
+// steps that wait: always say what is happening
+function routeLoader(host,a,b,steps,ms=550,cls=''){return new Promise(res=>{const el=document.createElement('div');el.className='load '+cls;
+ el.innerHTML=`<div class="rt"><b>${a}</b><div class="track"><i>✈</i></div><b>${b}</b></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ host.appendChild(el);host.scrollTop=host.scrollHeight;const li=el.querySelectorAll('li');let i=0;
+ const t=setInterval(()=>{if(i<li.length)li[i++].className='y';else{clearInterval(t);el.remove();res()}},ms)})}
+// seats
+const seatPrice=(r,li)=>flexi(li)?0:r<=3?600:(r===9||r===10)?450:0;
+function takenSet(li){const l=M.legs[li],s=rng(hash('seat'+l.from+l.to+li)),t=new Set();for(let r=1;r<=12;r++)for(const c of 'ABCDEF')if(s()<.4)t.add(r+c);return t}
+function together(li){const t=takenSet(li),n=fliers().length,sel=M.seats[li];for(const k in sel)delete sel[k];
+ const rows=[4,5,6,7,8,11,12,1,2,3,9,10];let pick=null;
+ for(const r of rows){if(pick)break;if(n<=3){for(const h of ['ABC','DEF'])for(let i=0;i+n<=3&&!pick;i++){const ids=[...h.slice(i,i+n)].map(c=>r+c);if(ids.every(x=>!t.has(x)))pick=ids}}
+  else{const free=[...'ABCDEF'].map(c=>r+c).filter(x=>!t.has(x));if(free.length>=n)pick=free.slice(0,n)}}
+ if(!pick)return false;pick.forEach((id,k)=>sel[k]={id,price:seatPrice(parseInt(id),li)});return true}
+function seatMap(host,li,onChange){const t=takenSet(li),sel=M.seats[li],ppl=fliers();let act=Math.max(0,ppl.findIndex((_,k)=>!sel[k]));
+ const nm=k=>ppl[k]?ppl[k].n.split(' ')[0]:'Person '+(k+1);
+ const draw=()=>{const used=Object.entries(sel),fx=flexi(li);
+  let h=ppl.length>1?`<div class="chips">${ppl.map((p,k)=>`<button class="chip ${act===k?'on':''}" data-w="${k}">${nm(k)}${sel[k]?' · '+sel[k].id:''}</button>`).join('')}</div>`:'';
+  h+=`<p class="hint" style="margin-top:10px">Tap a seat for <b>${nm(act)}</b>. A and F are by the window. C and D are by the aisle.</p>`;
+  h+=`<div class="legend">${fx?'<span><i class="f"></i>Free with your fare</span>':'<span><i class="f"></i>Free</span><span><i class="x"></i>More legroom ₹450</span><span><i class="p"></i>Front rows ₹600</span>'}<span><i class="t"></i>Taken</span></div>`;
+  h+='<div class="smap"><div class="srow"><span class="rn"></span>'+[...'ABC'].map(c=>`<span class="rn cl">${c}</span>`).join('')+'<span class="gap"></span>'+[...'DEF'].map(c=>`<span class="rn cl">${c}</span>`).join('')+'</div>';
+  for(let r=1;r<=12;r++){h+=`<div class="srow"><span class="rn">${r}</span>`;[...'ABCDEF'].forEach((c,ci)=>{if(ci===3)h+='<span class="gap"></span>';const id=r+c,p=seatPrice(r,li),mine=sel[act]&&sel[act].id===id,oth=!mine&&used.some(([,x])=>x.id===id);
+   const k=t.has(id)?'t':mine?'me':oth?'oth':p===0?'f':p===450?'x':'p';
+   h+=`<button class="st ${k}" data-s="${id}" ${t.has(id)?'disabled aria-label="Seat '+id+' taken"':'aria-label="Seat '+id+(p?' '+inr(p):' free')+'"'}>${t.has(id)?'×':id}</button>`});h+='</div>'}
+  h+='</div>'+(ppl.length>1?'<button class="btn2" data-tg>🤝 Seat us together (free seats)</button>':'');
+  host.innerHTML=h;
+  host.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{act=+b.dataset.w;draw()});
+  host.querySelectorAll('.st:not(:disabled)').forEach(b=>b.onclick=()=>{const id=b.dataset.s;for(const [k,x] of Object.entries(sel))if(x.id===id)delete sel[k];
+   sel[act]={id,price:seatPrice(parseInt(id),li)};log('seat',id);const nx=ppl.findIndex((_,k)=>!sel[k]);if(nx>=0)act=nx;draw();onChange()});
+  const tg=host.querySelector('[data-tg]');if(tg)tg.onclick=()=>{log('together');if(!together(li))tg.textContent='No free seats together. Pick one by one.';else{draw();onChange()}}};
+ draw()}
+// people sheets
+function personSheet(p,onSave,scanned){p=p||{n:'',age:'',r:''};let rel=p.r,stu=!!p.student;
+ const s=sheet(scanned?'Check what I read':p.n?'Edit traveller':'Add traveller',b=>{b.innerHTML=`${scanned?'<div class="note ok">Read from the ID. Fix anything that looks wrong.</div>':''}
+  <label class="lbl" for="pn">Full name, as on the ID</label><input class="in" id="pn" value="${p.n}" autocomplete="off">
+  <label class="lbl" for="pa">Age</label><input class="in" id="pa" inputmode="numeric" value="${p.age}">
+  <span class="lbl">Who is this?</span><div class="chips" id="pr">${['You','Papa','Mummy','Wife','Husband','Son','Daughter','Friend','Other'].map(r=>`<button class="chip ${rel===r?'on':''}">${r}</button>`).join('')}</div>
+  <button class="pp ${stu?'on':''}" id="pst" style="margin-top:8px"><span class="ck">${stu?'✓':''}</span><span class="tx"><b>Student</b><small>Gets the student fare. Carry the student ID.</small></span></button>`;
+  b.querySelectorAll('#pr .chip').forEach(x=>x.onclick=()=>{rel=x.textContent;b.querySelectorAll('#pr .chip').forEach(y=>y.classList.toggle('on',y===x))});
+  const st=b.querySelector('#pst');st.onclick=()=>{stu=!stu;st.classList.toggle('on',stu);st.querySelector('.ck').textContent=stu?'✓':''}},`<button class="cta" id="ps">Save</button>`);
+ s.querySelector('#ps').onclick=()=>{const n=s.querySelector('#pn').value.trim(),age=parseInt(s.querySelector('#pa').value,10);
+  if(n.length<2){s.querySelector('#pn').focus();return}if(!(age>=0&&age<=110)){s.querySelector('#pa').focus();return}
+  Object.assign(p,{n,age,r:rel||'Other',student:stu});log('person',n);closeSheet();onSave(p)}}
+function scanSheet(onSave){sheet('Scan an ID',b=>{b.innerHTML=`<p class="hint">Aadhaar, PAN or passport. The photo stays on your phone. I only read the name and date of birth.</p><div class="row2"><button class="btn2" data-sc>📷 Take photo</button><button class="btn2" data-sc>🖼 From gallery</button></div>`;
+ b.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{b.innerHTML='<div class="load"><div class="rt"><div class="track"><i>●</i></div></div><ol><li>Reading the ID…</li></ol></div>';setTimeout(()=>{closeSheet();personSheet({n:'Asha Verma',age:34,r:'Friend'},onSave,true)},1300)})})}
+function phoneSheet(onSave){const s=sheet('Where should the ticket go?',b=>{b.innerHTML=`<label class="lbl" for="ph">WhatsApp number</label><input class="in" id="ph" inputmode="tel" value="${M.phone}">`},`<button class="cta" id="phs">Save</button>`);
+ s.querySelector('#phs').onclick=()=>{const v=s.querySelector('#ph').value.trim();if(v.replace(/\D/g,'').length<10){s.querySelector('#ph').focus();return}M.phone=v;closeSheet();onSave()}}
+function gstSheet(onSave){const s=sheet('Booking for work?',b=>{b.innerHTML=`<p class="hint">Add your company GST number to claim the tax back. Skip this for personal trips.</p><label class="lbl" for="g1">GST number</label><input class="in" id="g1" value="${M.gst?M.gst.no:''}" autocomplete="off"><label class="lbl" for="g2">Company name</label><input class="in" id="g2" value="${M.gst?M.gst.name:''}">`},`<button class="cta" id="gs">Save</button>`);
+ s.querySelector('#gs').onclick=()=>{const no=s.querySelector('#g1').value.trim(),name=s.querySelector('#g2').value.trim();if(no.length!==15){s.querySelector('#g1').focus();return}M.gst={no,name};closeSheet();onSave()}}
+// settings (theme, bigger text) + tester tools, kept out of the user's way
+(function(){const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+ let th=ls('kaju-theme')||'dark',sz=+(ls('kaju-size')||(ls('kaju-lg')==='1'?1:0)),fo=ls('kaju-font')||'noto';
+ window.LANG=()=>ls('kaju-lang')||'en';
+ window.applySettings=()=>{const h=document.documentElement;h.dataset.theme=th;h.dataset.size=sz;h.dataset.font=fo;
+  document.querySelectorAll('[data-act=theme]').forEach(b=>{b.textContent=th==='dark'?'☀':'☾';b.setAttribute('aria-label',th==='dark'?'Light mode':'Dark mode')});
+  };
+ applySettings();
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='theme'){th=th==='dark'?'light':'dark';ls('kaju-theme',th);applySettings()}
+  else if(a==='size')textSheet()
+  else if(a==='more')testerMenu()});
+ const FONTS=[['noto','Clear','Noto Sans'],['atkinson','Extra readable','Atkinson Hyperlegible'],['nunito','Soft and round','Nunito']];
+ const LANGS=[['en','English','Kaju replies in English'],['hinglish','Hinglish','Hindi words in English letters'],['hi','हिन्दी','देवनागरी में जवाब']];
+ window.textSheet=()=>sheet('Text and language',b=>{const draw=()=>{b.innerHTML=`<span class="lbl">Text size</span><div class="segs">${['Normal','Large','Extra large'].map((t,i)=>`<button data-sz="${i}" class="${sz===i?'on':''}" aria-pressed="${sz===i}" style="font-size:${[1,1.19,1.38][i]}rem">${t}</button>`).join('')}</div>
+  <span class="lbl">Letters</span>${FONTS.map(([k,n,f])=>`<button class="fpick${fo===k?' on':''}" data-fo="${k}" aria-pressed="${fo===k}" style="font-family:'${f}',sans-serif"><b>${n}</b><small>Aa Bb 123</small></button>`).join('')}
+  ${typeof RULES==='function'?`<span class="lbl">Kaju talks in</span><div class="segs">${LANGS.map(([k,n,s])=>`<button data-lg="${k}" class="${LANG()===k?'on':''}" aria-pressed="${LANG()===k}" title="${s}">${n}</button>`).join('')}</div>`:''}
+  <p class="prev">${({hi:'नमस्ते! आपकी गोवा की फ़्लाइट शनिवार सुबह 7:40 बजे है।',hinglish:'Namaste! Aapki Goa flight Saturday subah 7:40 baje hai.'})[LANG()]||'Namaste! Your flight to Goa leaves at 7:40 am on Saturday.'}</p>`;
+  b.querySelectorAll('[data-sz]').forEach(x=>x.onclick=()=>{sz=+x.dataset.sz;ls('kaju-size',sz);applySettings();draw()});
+  b.querySelectorAll('[data-fo]').forEach(x=>x.onclick=()=>{fo=x.dataset.fo;ls('kaju-font',fo);applySettings();draw()});
+  b.querySelectorAll('[data-lg]').forEach(x=>x.onclick=()=>{ls('kaju-lang',x.dataset.lg);log('lang',x.dataset.lg);draw()})};draw()},'<button class="cta" onclick="closeSheet()" style="margin-top:12px">Done</button>')})();
+function testerMenu(){const s=sheet('Tester tools',b=>{b.innerHTML=`<p class="hint">Only for testing. Real users won't see this.</p><span class="lbl">At payment, what should happen?</span>${MODES.map((m,i)=>choiceHTML(i,m,'','',MODE===i)).join('')}
+ <span class="lbl">Feedback for Yogin</span><textarea id="fbt" placeholder="What was confusing, slow or missing?"></textarea><button class="btn2" id="fbc" style="margin-top:8px">Copy feedback + my taps</button>`;
+ b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{MODE=+x.dataset.c;log('test',MODES[MODE]);b.querySelectorAll('[data-c]').forEach(y=>y.classList.toggle('on',y===x))});
+ b.querySelector('#fbc').onclick=()=>{const ta=b.querySelector('#fbt');const txt='FEEDBACK: '+ta.value+'\n\nSESSION ('+document.title+'):\n'+LOG.map(l=>l.t+' '+l.e+' '+JSON.stringify(l.d===undefined?'':l.d)).join('\n');log('feedback',ta.value);ta.value=txt;ta.select();try{navigator.clipboard.writeText(txt)}catch(e){}b.querySelector('#fbc').textContent='Copied. Paste it to Yogin.'}},`<button class="cta" id="rst">Start over</button>`);
+ s.querySelector('#rst').onclick=()=>{closeSheet();startApp()}}
+
+</script>
+<script>
+// B · Stages. Yogin's 5 stages as screens: one job per screen, one big button, total always visible.
+const scr=$('#scr'),foot=$('#foot'),topb=$('#top'),stp=$('#steps');
+const STEPS=['Trip','Flight','People','Extras','Pay'];
+let SCREEN='trip',LI=0,TIP='',TIPO=null,WHEN='',NONSTOP=false,SLEG=0,FOOT=null;
+// core.js talks through these: show Kaju's words in the tip bubble
+function msg(){} function note(){}
+function kaju(t){TIP=t;TIPO=null;if(SCREEN==='trip')render();return Promise.resolve()}
+function options(list){TIPO=list;render()}
+function renderCard(){if(SCREEN==='trip')render()}
+let ASKED={who:false,trip:false};
+// card taps report here (core.js): mark what the user settled, then ask the next thing
+function changed(what){if(SCREEN!=='trip')return render();if(what==='Who')ASKED.who=true;if(what==='Trip'||what==='Return')ASKED.trip=true;nudge(what==='To'?praise():'')}
+const tipHTML=t=>`<div class="tip"><span class="kav"></span><p>${t}</p></div>${TIPO?'<div class="opts">'+TIPO.map((o,i)=>`<button class="opt ${o[2]?'sec':''}" data-o="${i}">${o[0]}</button>`).join('')+'</div>':''}`;
+function setTop(title,sub,back,step){
+ topb.innerHTML=`${back?`<button class="ib" data-back="${back}" aria-label="Back">‹</button>`:'<span class="kav"></span>'}<div class="who"><b>${title}</b><small>${sub}</small></div><button class="ib" data-act="size" aria-label="Bigger text">Aa</button><button class="ib" data-act="theme"></button><button class="ib" data-act="more" aria-label="Tester tools">⋯</button>`;
+ stp.innerHTML=STEPS.map((x,i)=>`<div class="${i<step?'done':i===step?'on':''}">${x}</div>`).join('');applySettings()}
+function setFoot(label,dis,pay){FOOT=[label,dis,pay];if(!label){foot.hidden=true;return}foot.hidden=false;
+ const t=M&&M.sel.some(Boolean);foot.innerHTML=`<div class="amt">${t?`<b>${inr(grand())}</b><button data-brk>${fliers().length+babies()} ${fliers().length+babies()>1?'people':'person'} · details ›</button>`:''}</div><button class="cta ${pay?'pay':''}" id="go" ${dis?'disabled':''}>${label}</button>`;
+ const b=foot.querySelector('[data-brk]');if(b)b.onclick=breakdown}
+const refreshFoot=()=>{const g=foot.querySelector('#go');const fn=g&&g.onclick;setFoot(...FOOT);if(fn)$('#go').onclick=fn};
+function go(s,li){SCREEN=s;if(li!==undefined)LI=li;TIPO=null;render();scr.scrollTop=0}
+function render(){({trip:rTrip,flights:rFlights,people:rPeople,extras:rExtras,pay:rPay,booked:rBooked})[SCREEN]();
+ scr.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=TIPO[+b.dataset.o];TIPO=null;log('tap',o[0]);o[1]()})}
+topb.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;const v=b.dataset.back;v.startsWith('flights')?go('flights',+v.slice(7)):go(v)});
+
+// 1 · Trip
+function rTrip(){S.searched=false;setTop('Book a flight','Where, when and who',null,0);setFoot(null);
+ const from=S.from||HOME,near=S.going||addD(TODAY,7);
+ const places=['GOI','JAI','BLR','DEL','BOM','VNS'].filter(c=>c!==from&&c!==S.to).slice(0,5).map(c=>{const p=genFlights(from,c,near).all.reduce((a,b)=>Math.min(a,b.price),1e9);return `<button class="place" data-pl="${c}"><b>${cname(c)}</b><small>from ${inr(p)}</small></button>`}).join('');
+ scr.innerHTML=tipHTML(TIP||'Namaste Rakesh! Where are we going? Fill the card, or just tell me.')+
+ `<form class="say" id="tf"><input class="in" id="ti" placeholder="e.g. Delhi to Goa on 28 Dec, 2 people" autocomplete="off" aria-label="Tell Kaju your trip"><button class="ib go" aria-label="Send">↑</button></form>
+ <div id="cardhost"></div>
+ <div><div class="sec-h"><h3>Go again</h3></div><div class="chips">${RECENT.filter(([,c])=>c!==from).slice(0,3).map(([n,c])=>`<button class="chip" data-c="${c}">${cname(from)} → ${n}</button>`).join('')}</div></div>
+ <div class="note">👴 Senior citizen or student? You don't need to do anything. I apply the discount when you add travellers.</div>
+ <div><div class="sec-h"><h3>Cheap trips from ${cname(from)}</h3><span class="hint">${fmt(near)}</span></div><div class="scroll-x">${places}</div></div>`;
+ S.cardEl=document.createElement('div');S.cardEl.className='card';$('#cardhost').appendChild(S.cardEl);renderB();
+ scr.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.to=b.dataset.c;if(!S.from)S.from=HOME;log('recent',S.to);nudge(praise())});
+ scr.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.to=b.dataset.pl;if(!S.from)S.from=HOME;if(!S.going)S.going=near;log('explore',S.to);scr.scrollTop=0;nudge(praise())});
+ $('#tf').onsubmit=async e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v||busy)return;busy=true;TIPO=null;const was=TIP;
+  try{await handle(v)}finally{busy=false}
+  if(TIP!==was||TIPO)return;// core already asked something (no airport, same city, which day)
+  const r=understand(v);if(r.who)ASKED.who=true;if(r.trip||r.ret)ASKED.trip=true;nudge(r.to?praise():'')}}
+// Kaju reacts, then asks the next missing thing, one question at a time, with tap answers
+const PRAISE=['Excellent choice!','{c}, lovely!','Great pick, {c} it is!'];
+const praise=()=>S.to?PRAISE[hash(S.to)%PRAISE.length].replace('{c}',cname(S.to)):'';
+const ask=(t,o)=>{TIP=t;TIPO=o;render()};
+function nudge(p){p=p?p+' ':'';
+ if(!S.to)return ask(p+'Where are we going?',RECENT.filter(([,c])=>c!==S.from).slice(0,3).map(([n,c])=>[n,()=>{S.to=c;nudge(praise())}]).concat([['Other city',()=>pickCity('to'),1]]));
+ if(!S.going){let sat=addD(TODAY,1);while(sat.getDay()!==6)sat=addD(sat,1);
+  return ask(p+`When are you going to ${cname(S.to)}?`,[['Tomorrow',()=>{S.going=addD(TODAY,1);nudge()}],[`This Saturday, ${sat.getDate()} ${MON[sat.getMonth()]}`,()=>{S.going=sat;nudge()}],['Pick a date',()=>calendar('going'),1]])}
+ if(!ASKED.who){const who=n=>()=>{S.adults=n;S.kids=0;S.infants=0;ASKED.who=true;nudge()};
+  return ask(p+'How many people are we booking for?',[['Just me',who(1)],['2 people',who(2)],['3 people',who(3)],['More, or with kids',()=>pickWho(),1]])}
+ if(!ASKED.trip)return ask(p+`Are you coming back from ${cname(S.to)} too?`,[['No, one way',()=>{S.trip='one';S.ret=null;ASKED.trip=true;nudge()}],['Yes, return trip',()=>{S.trip='return';ASKED.trip=true;nudge()}]]);
+ if(S.trip==='return'&&!S.ret)return ask(p+'When are you coming back?',[2,4,7].map(k=>{const d=addD(S.going,k);return [fmt(d),()=>{S.ret=d;nudge()}]}).concat([['Pick a date',()=>calendar('ret'),1]]));
+ ask(p+`All set: ${cname(S.from)} to ${cname(S.to)}, ${whoText().toLowerCase()}, ${S.trip==='one'?'one way':'return'}.${S.when||S.nonstop?` I'll show ${[S.when&&S.when.toLowerCase(),S.nonstop&&'non-stop'].filter(Boolean).join(', ')} flights first.`:''} Tap Find flights.`,null)}
+
+function doSearch(){if(!ready())return;newTrip();WHEN=S.when||'';NONSTOP=!!S.nonstop;log('search',{from:S.from,to:S.to});
+ setTop(`${cname(S.from)} → ${cname(S.to)}`,'Looking for flights…',null,1);setFoot(null);scr.innerHTML='';
+ routeLoader(scr,S.from,S.to,['Asking IndiGo, Air India, Akasa and SpiceJet',`Comparing ${30+hash(S.from+S.to)%30} flights`,'Choosing the best 3 for you'],550).then(()=>go('flights',0))}
+
+// 2 · Flight
+function rFlights(){const li=LI,leg=M.legs[li],data=M.fl[li]||(M.fl[li]=genFlights(leg.from,leg.to,leg.date)),n=pax();
+ setTop(`${cname(leg.from)} → ${cname(leg.to)}`,`${li?'Coming back · ':''}${fmt(leg.date)} · ${n} ${n>1?'people':'person'}`,li?'flights0':'trip',1);setFoot(null);
+ const days=[];for(let k=-3;k<=3;k++){const d=addD(leg.date,k);if(d>=TODAY&&d<=MAXD&&(li===0||d>=M.legs[0].date))days.push(d)}
+ const low=days.map(d=>genFlights(leg.from,leg.to,d).all.reduce((a,b)=>Math.min(a,b.price),1e9)),lo=Math.min(...low);
+ const ok=f=>(!WHEN||part(f.dep)[1]===WHEN)&&(!NONSTOP||!f.stop);
+ const tops=data.top.filter(ok),rest=data.all.filter(f=>!data.top.includes(f)&&ok(f)).sort((a,b)=>a.dep-b.dep),sel=M.sel[li];
+ scr.innerHTML=tipHTML(li?'Now choose your flight back.':`Prices are ${n>1?'for all '+n+' of you':'final'}, with taxes. Tap a flight to choose it.`)+
+ `<div class="scroll-x" role="list">${days.map((d,k)=>`<button class="dt ${+d===+leg.date?'on':''}" data-d="${+d}"><small>${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</small><b class="${low[k]===lo?'lo':''}">${inr(low[k])}</b><small>${low[k]===lo?'lowest, each':'each'}</small></button>`).join('')}</div>
+ <div class="scroll-x">${['','Morning','Afternoon','Evening','Night'].map(w=>`<button class="chip ${WHEN===w?'on':''}" data-w="${w}">${w?part(w==='Morning'?420:w==='Afternoon'?800:w==='Evening'?1100:1300)[0]+' '+w:'Any time'}</button>`).join('')}<button class="chip ${NONSTOP?'on':''}" data-ns>Non-stop only</button></div>
+ ${tops.length?`<div><div class="sec-h"><h3>Kaju's top 3</h3></div>${tops.map(f=>flHTML(f,li,sel&&sel.id===f.id)).join('')}</div>`:''}
+ <div><div class="sec-h"><h3>Other flights</h3><span class="hint">${rest.length}</span></div>${rest.map(f=>flHTML(f,li,sel&&sel.id===f.id)).join('')||'<p class="hint">None at this time. Try another time of day.</p>'}</div>`;
+ scr.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=new Date(+b.dataset.d);leg.date=d;li?S.ret=d:S.going=d;M.fl[li]=null;M.sel[li]=null;log('date_strip',fmt(d));render()});
+ scr.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{WHEN=b.dataset.w;render()});
+ scr.querySelector('[data-ns]').onclick=()=>{NONSTOP=!NONSTOP;render()};
+ scr.querySelectorAll('.fl').forEach(b=>b.onclick=()=>fareSheet(data.all[+b.dataset.i],li))}
+function fareSheet(f,li){const s=sheet(`${f.al} · ${t12(f.dep)}`,b=>{const draw=()=>{b.innerHTML=`<p class="hint" style="margin-bottom:12px">Could your plans change?</p>${fareChoices(f,li)}`;
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{M.ft[li]=x.dataset.c;draw();s.querySelector('#fsOk').textContent=`Choose this flight · ${inr(legTotal(f,li))}`})};draw()},`<button class="cta" id="fsOk">Choose this flight · ${inr(legTotal(f,li))}</button>`);
+ s.querySelector('#fsOk').onclick=()=>{M.sel[li]=f;log('pick_flight',f.no+' '+M.ft[li]);closeSheet();li+1<M.legs.length?go('flights',li+1):go('people')}}
+
+// 3 · People
+function rPeople(){if(!M.people.length)M.people=preset();
+ setTop("Who's flying",'Names must match their ID','flights'+(M.legs.length-1),2);
+ const n=M.people.length,adult=M.people.some(p=>p.age>=12),dp=M.people.filter(fareName);
+ const save=M.sel.reduce((t,f,i)=>t+legSave(f,i),0);
+ scr.innerHTML=tipHTML(`I've ticked the people you usually fly with. Tap to change.`)+
+ `<div class="card">${PEOPLE.map((p,i)=>`<button class="pp ${M.people.includes(p)?'on':''}" data-p="${i}" aria-pressed="${M.people.includes(p)}"><span class="ck">${M.people.includes(p)?'✓':''}</span><span class="tx"><b>${p.n}</b><small>${p.r} · ${p.age} years${fareName(p)?' · gets '+fareName(p):''}</small></span></button>`).join('')}
+ <div class="row2"><button class="btn2" data-scan>📷 Scan an ID</button><button class="btn2" data-new>＋ Type details</button></div></div>
+ ${save?`<div class="note ok">✓ ${dp.map(p=>p.n.split(' ')[0]).join(' and ')} ${dp.length>1?'get':'gets'} a cheaper fare. You save ${inr(save)}. Carry ${dp.some(p=>p.age>=60)?'age proof like Aadhaar':'a student ID'} to the airport.</div>`:''}
+ ${n!==pax()?`<div class="note warn">You searched for ${pax()} ${pax()>1?'people':'person'}, now ${n} ${n>1?'are':'is'} ticked. The price below is for ${n}.</div>`:''}
+ <div class="card"><div class="srow2"><span class="ic">📱</span><div style="flex:1"><b>Ticket goes to WhatsApp</b><small>${M.phone}</small></div><button class="link" data-ph>Change</button></div>
+ <div class="srow2"><span class="ic">🏢</span><div style="flex:1"><b>Booking for work?</b><small>${M.gst?'GST '+M.gst.no:'Add GST to claim tax back'}</small></div><button class="link" data-gst>${M.gst?'Change':'Add'}</button></div></div>`;
+ setFoot(!n?'Tick who is flying':!adult?'Add an adult':'Continue',!n||!adult);
+ const add=p=>{PEOPLE.push(p);M.people.push(p);render()};
+ scr.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PEOPLE[+b.dataset.p],k=M.people.indexOf(p);k>=0?M.people.splice(k,1):M.people.push(p);render()});
+ scr.querySelector('[data-scan]').onclick=()=>scanSheet(add);scr.querySelector('[data-new]').onclick=()=>personSheet(null,add);
+ scr.querySelector('[data-ph]').onclick=()=>phoneSheet(render);scr.querySelector('[data-gst]').onclick=()=>gstSheet(render);
+ $('#go').onclick=()=>{S.adults=M.people.filter(p=>p.age>=12).length;S.kids=M.people.filter(p=>p.age>=2&&p.age<12).length;S.infants=M.people.filter(p=>p.age<2).length;log('people',M.people.map(p=>p.n));go('extras')}}
+
+// 4 · Extras: three plain questions, the free answer is already chosen
+function rExtras(){setTop('Seat, bag and food','All optional. Free choices are already ticked.','people',3);
+ const allFx=M.ft.every(x=>x==='flexi'),pick=M.seatMode[SLEG]==='pick',n=fliers().length;
+ let h=tipHTML('Nothing is added unless you choose it.');
+ h+=`<div class="card"><h3>💺 Seats</h3>${M.legs.length>1?`<div class="chips" style="margin-bottom:10px">${M.legs.map((l,i)=>`<button class="chip ${SLEG===i?'on':''}" data-sl="${i}">${l.from} → ${l.to}</button>`).join('')}</div>`:''}
+  ${choiceHTML('any','Any free seat',`The airline gives seats at check-in.${n>1?' You may not sit together.':''}`,'₹0',!pick)}${choiceHTML('pick','Choose seats',flexi(SLEG)?'Free with your flexible fare.':'Window, aisle or together. Most seats are free.','',pick)}<div id="sm"></div></div>`;
+ h+=`<div class="card"><h3>🧳 Bags</h3>${noBag()?choiceHTML('0','Cabin bag only','7 kg bag that goes with you. No suitcase.','₹0',!M.bag)+choiceHTML('1','Add a 15 kg suitcase','Checked in at the counter',inr(1950)+' each',!!M.bag)
+  :choiceHTML('0','15 kg is enough','Each person: 15 kg suitcase + 7 kg cabin bag','Included',!M.bag)+choiceHTML('1','Add 10 kg more','For heavy luggage, cheaper than at the airport',inr(3600)+' each',!!M.bag)}</div>`;
+ h+=`<div class="card"><h3>🍱 Food</h3>${allFx?'<p class="hint" style="margin-bottom:10px">Free with your flexible fare.</p>':''}${choiceHTML('none','No meal','You can buy on board','',M.meal==='none')}${choiceHTML('veg','Veg meal','Dal, sabzi, rice and roti',allFx?'Free':inr(350)+' each',M.meal==='veg')}${choiceHTML('nv','Non-veg meal','Chicken biryani with raita',allFx?'Free':inr(400)+' each',M.meal==='nv')}</div>`;
+ scr.innerHTML=h;setFoot('Check and pay');
+ const cards=scr.querySelectorAll('.card');
+ scr.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{SLEG=+b.dataset.sl;render()});
+ cards[0].querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{M.seatMode[SLEG]=b.dataset.c;if(b.dataset.c==='any')for(const k in M.seats[SLEG])delete M.seats[SLEG][k];log('seat_mode',b.dataset.c);render()});
+ cards[1].querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{M.bag=+b.dataset.c;log('bag',M.bag);render()});
+ cards[2].querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{M.meal=b.dataset.c;log('meal',M.meal);render()});
+ if(pick)seatMap($('#sm'),SLEG,refreshFoot);
+ $('#go').onclick=()=>go('pay')}
+
+// 5 · Pay
+function rPay(){const rise=MODE===1&&!M.riseDone;setTop('Check and pay','Price held for 10 minutes','extras',4);
+ scr.innerHTML=tipHTML(rise?'Heads up: the airline changed the price after you chose.':'Please check once. Nothing else will be added.')+
+ (rise?`<div class="note warn"><b>The airline raised the price by ${inr(240)}</b> after you chose. This change is the airline's, not ours.<div class="row2"><button class="btn2" data-ok>OK, continue</button><button class="btn2" data-back2>Other flights</button></div></div>`:'<div class="note ok">✓ I checked the price with the airline just now.</div>')+
+ `<div class="card">${tripSummary()}<div class="chips" style="margin-top:10px"><button class="chip" data-e="flights0">Change flight</button><button class="chip" data-e="people">Change people</button><button class="chip" data-e="extras">Change extras</button></div></div>
+ <div class="card"><h3>Price</h3>${priceRows()}</div>
+ <div class="card"><h3>Pay with</h3>${upiHTML()}</div>
+ ${M.hold?`<div class="note ok">Price held till tomorrow, ${t12(mod(new Date().getHours()*60+new Date().getMinutes()))}. I'll remind you an hour before.</div>`:`<button class="link" data-hold>Not ready? Hold this price for 24 hours · ${inr(199)}</button>`}`;
+ setFoot(`Pay ${inr(grand())} with ${PAYN[M.method]}`,rise,true);
+ scr.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const v=b.dataset.e;v.startsWith('flights')?go('flights',0):go(v)});
+ scr.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{M.method=b.dataset.pm;render()});
+ const ok=scr.querySelector('[data-ok]');if(ok)ok.onclick=()=>{M.rise=240;M.riseDone=1;log('accept_rise');render()};
+ const bk=scr.querySelector('[data-back2]');if(bk)bk.onclick=()=>{M.riseDone=1;M.sel[0]=null;go('flights',0)};
+ const hd=scr.querySelector('[data-hold]');if(hd)hd.onclick=()=>{M.hold=true;log('hold');render()};
+ $('#go').onclick=pay}
+function pay(){const t=grand(),app=PAYN[M.method];log('pay',M.method);setTop('Paying',"Please don't close Kaju",null,4);setFoot(null);scr.innerHTML='';
+ routeLoader(scr,M.legs[0].from,M.legs[0].to,MODE===2?[`Opening ${app}`,`Approve ${inr(t)} in ${app}`]:[`Opening ${app}`,`Approve ${inr(t)} in ${app}`,'Payment received',`Booking with ${M.sel[0].al}`],750)
+ .then(()=>{if(MODE===2)payFail();else if(MODE===3)noTicket(t);else go('booked')})}
+function payFail(){go('pay');scr.insertAdjacentHTML('afterbegin',`<div class="note bad"><b>The payment did not go through.</b> No money was taken. Your price is still held.<div class="row2"><button class="btn2" id="rt">Try again</button><button class="btn2" id="om">Pay another way</button></div></div>`);
+ $('#rt').onclick=()=>{MODE=0;pay()};$('#om').onclick=()=>{MODE=0;M.method='card';render();scr.scrollTop=scr.scrollHeight}}
+function noTicket(t){setTop('Something went wrong','Your money is safe',null,4);
+ scr.innerHTML=tipHTML(`Your ${inr(t)} reached us, but the airline did not issue the ticket.`)+`<div class="card"><div class="pr"><span>Payment</span><span>Received ✓</span></div><div class="pr"><span>Ticket</span><span>Not issued yet</span></div><div class="pr"><span>If I can't book in 30 min</span><span>Full refund</span></div><div class="pr"><span>Refund reaches you</span><span>In 3 working days</span></div></div>`;
+ setFoot('Try booking again');$('#go').onclick=()=>{MODE=0;setFoot(null);scr.innerHTML='';routeLoader(scr,M.legs[0].from,M.legs[0].to,[`Booking with ${M.sel[0].al}`,'Ticket issued'],800).then(()=>go('booked'))}}
+function rBooked(){log('booked',pnrOf());setTop('Booked!','Saved in your Tasks',null,5);
+ scr.innerHTML=tipHTML('Done, Rakesh! Have a good trip.')+bookedHTML();setFoot('Book another flight');$('#go').onclick=startApp}
+
+function startApp(){fresh();closeSheet();M=null;PEOPLE=PEOPLE0.map(p=>({...p}));TIP='';TIPO=null;SLEG=0;ASKED={who:false,trip:false};go('trip')}
+startApp();
+
+</script>
+</body></html>

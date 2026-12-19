@@ -1,0 +1,5 @@
+NVIDIA_API_KEY=nvapi-your-key
+ELEVENLABS_API_KEY=sk_your-key
+# optional
+# NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+# ELEVENLABS_VOICE=XrExE9yKIg1WjnnlVkGX

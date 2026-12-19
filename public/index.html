@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaju · Live</title>
+<meta name="claude:search" content="Kaju flight booking prototype, direction C: conversation-first, Kaju asks one thing at a time, each question is an A2UI generative UI surface, powered by Claude">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kaju-theme")||"dark";var h=document.documentElement;h.dataset.size=localStorage.getItem("kaju-size")||(localStorage.getItem("kaju-lg")==="1"?"1":"0");h.dataset.font=localStorage.getItem("kaju-font")||"noto"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Kaju flight prototype · shared look. Warm, calm, high contrast, big targets. */
+:root{--ff:"Noto Sans","Noto Sans Devanagari","Segoe UI",Roboto,system-ui,sans-serif;color-scheme:light;
+--bg:#FBF8F3;--card:#FFFFFF;--soft:#F3EEE6;--fg:#1A1714;--mut:#5E574F;--line:#E2D9CC;
+--cta:#C4471A;--ctafg:#FFFFFF;--brand:#EF6838;--brandsoft:#FDEBE1;
+--ok:#1E7A3E;--okbg:#E5F4E9;--warn:#7A5200;--warnbg:#FFF1CC;--err:#B3261E;--errbg:#FDECEA;--info:#2D5B95;--infobg:#E6EFFB;
+--scrim:rgba(20,15,10,.45);--sh:0 1px 2px rgba(40,30,20,.05),0 6px 18px rgba(40,30,20,.06);--page:#ECE6DC}
+[data-theme=dark]{color-scheme:dark;
+--bg:#131211;--card:#1E1C1A;--soft:#2A2724;--fg:#F5F1EA;--mut:#B3ABA0;--line:#3A3530;
+--cta:#FF8A50;--ctafg:#1A1714;--brand:#FF8A50;--brandsoft:#3A2216;
+--ok:#7FD69B;--okbg:#14301E;--warn:#F5C35B;--warnbg:#332709;--err:#FF9D92;--errbg:#3B1613;--info:#9CC2F5;--infobg:#172A44;
+--scrim:rgba(0,0,0,.6);--sh:none;--page:#0A0A09}
+html{font-size:16px}html[data-size="1"]{font-size:19px}html[data-size="2"]{font-size:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--page);color:var(--fg);font-family:var(--ff);-webkit-text-size-adjust:100%;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#app{max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* header */
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.top .who{flex:1;line-height:1.25}.top .who b{font-size:1.1rem;display:block}
+.top .who small{font-size:.95rem;color:var(--mut);display:block;white-space:normal}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1rem;font-weight:700;border:1px solid var(--line);background:var(--card);flex:none;text-align:center}
+.ib[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.kav{width:40px;height:40px;border-radius:50%;background:#fff url(data:image/png;base64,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) center/cover;flex:none;border:1px solid var(--line)}
+/* buttons */
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:16px;background:var(--cta);color:var(--ctafg);font-size:1.125rem;font-weight:700;padding:0 20px;text-align:center}
+.cta:disabled{opacity:.4}
+.card .cta,.sheet .cta{margin-top:14px}
+.btn2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;font-size:1rem;padding:0 14px;text-align:center}
+.link{font-weight:700;color:var(--cta);min-height:44px;font-size:1rem;text-decoration:underline;text-underline-offset:3px}
+.row2{display:flex;gap:8px;margin-top:12px}.row2>*{flex:1}
+/* text */
+.lab{font-size:.78rem;font-weight:700;letter-spacing:.05em;color:var(--mut);text-transform:uppercase}
+.hint{font-size:.95rem;color:var(--mut);margin:0}
+.lbl{display:block;font-size:.9rem;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.cap{font-size:.92rem;color:var(--mut);font-weight:600;margin-bottom:10px}
+/* surfaces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:1.15rem}
+.note{border-radius:14px;padding:12px 14px;font-size:.98rem;line-height:1.45;background:var(--soft)}
+.note.ok{background:var(--okbg);color:var(--ok)}.note.warn{background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--errbg);color:var(--err)}.note.brand{background:var(--brandsoft)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--errbg);color:var(--err)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.brand{background:var(--brandsoft);color:var(--fg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:22px;padding:0 16px;font-size:1rem;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scroll-x{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.scroll-x>*{flex-shrink:0}
+.in,input.s,textarea{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:1.05rem;font-family:inherit;background:var(--bg);color:var(--fg);outline:none}
+textarea{min-height:120px;padding:12px 14px}
+.in:focus,input.s:focus,textarea:focus{border-color:var(--cta)}
+/* chat bubbles + quick replies */
+.m{max-width:85%;padding:12px 16px;border-radius:20px;font-size:1.06rem;line-height:1.45;white-space:pre-wrap}
+.k{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.u{background:var(--fg);color:var(--bg);border-bottom-right-radius:6px;align-self:flex-end}
+.dots span{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}
+.opt{min-height:50px;border:1.5px solid var(--cta);color:var(--cta);background:var(--card);border-radius:25px;padding:0 18px;font-weight:700;font-size:1rem}
+.opt.sec{border-color:var(--line);color:var(--fg);font-weight:600}
+.seg{display:flex;gap:8px}.seg .opt{flex:1}.seg .opt.on{background:var(--cta);color:var(--ctafg)}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 16px;border-radius:16px;background:var(--soft);font-size:.95rem;min-height:52px}
+.note-c{align-self:center;font-size:.88rem;color:var(--mut);text-align:center}
+/* entry card (from core.js) */
+.seg2{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg2 button{flex:1;min-height:48px;border-radius:11px;font-weight:600;color:var(--mut);text-align:center}
+.seg2 button.on{background:var(--card);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+.route{position:relative;display:flex;flex-direction:column;gap:8px}
+.cb,.db,.tb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;width:100%;min-height:82px}
+.big{font-size:1.4rem;font-weight:700;line-height:1.2}.sub{font-size:.9rem;color:var(--mut)}
+.need{border-style:dashed;border-color:var(--brand);background:var(--brandsoft)}
+.empty .big{color:var(--mut);font-weight:600}
+.swap{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.2rem;text-align:center}
+.two{display:flex;gap:8px;margin-top:8px}.two>*{flex:1}
+.db.off{background:var(--soft);border-style:solid;border-color:var(--line)}.db.off .big{font-size:1rem;color:var(--mut);font-weight:600}
+.tb{margin-top:8px}
+.flash{animation:fl .8s}@keyframes fl{0%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
+/* sheets, city list, calendar, steppers (core.js) */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:60}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-height:88%;display:flex;flex-direction:column;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:1.3rem}
+.sheet .body{overflow-y:auto;flex:1}
+.city{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border-top:1px solid var(--line);font-size:1.1rem;padding:0 4px}
+.city small{color:var(--mut);font-size:.9rem}
+input.s{margin-bottom:8px}
+.mon{font-weight:700;margin:16px 0 8px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.grid .dn{font-size:.8rem;color:var(--mut);text-align:center}
+.d{min-height:48px;border-radius:12px;font-size:1.05rem;text-align:center}
+.d:disabled{opacity:.3}.d.sel{background:var(--cta);color:var(--ctafg);font-weight:700}.d.today{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.step{display:flex;align-items:center;justify-content:space-between;min-height:70px;border-top:1px solid var(--line);font-size:1.1rem}
+.step small{display:block;color:var(--mut);font-size:.9rem}
+.ctr{display:flex;align-items:center;gap:14px}.ctr button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);font-size:1.4rem;text-align:center}.ctr b{min-width:24px;text-align:center;font-size:1.2rem}
+/* flight card */
+.fl{display:block;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--sh)}
+.fl+.fl{margin-top:10px}
+.fl.sel{border:2px solid var(--ok);background:var(--okbg);padding:13.5px 15.5px}
+.fl-a{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--mut)}
+.fl-a i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.fl-t{font-size:1.45rem;font-weight:700;margin:6px 0 2px}.fl-t span{color:var(--mut);font-weight:400}.fl-t small{font-size:.8rem;color:var(--warn);font-weight:600}
+.fl-m{font-size:.95rem;color:var(--mut)}
+.fl-b{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.fl-p{text-align:right;line-height:1.15;flex:none}.fl-p b{font-size:1.35rem;display:block}.fl-p small{font-size:.8rem;color:var(--mut)}
+/* big choices */
+.choice{display:flex;align-items:center;gap:14px;width:100%;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);min-height:72px}
+.choice+.choice{margin-top:10px}
+.choice .rd{width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.choice.on{border:2px solid var(--cta);padding:13.5px 15.5px}
+.choice.on .rd{border-color:var(--cta);background:radial-gradient(var(--cta) 0 42%,transparent 48%)}
+.choice .tx{flex:1}.choice .tx b{display:block;font-size:1.08rem}.choice .tx small{display:block;color:var(--mut);font-size:.92rem;margin-top:2px}
+.choice .amt{font-weight:700;font-size:1.02rem;white-space:nowrap}
+/* people */
+.pp{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-top:1px solid var(--line)}
+.pp:first-child{border-top:0}
+.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center;font-weight:800;flex:none}
+.pp.on .ck{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.pp .tx{flex:1}.pp .tx b{display:block;font-size:1.08rem;font-weight:600}.pp .tx small{color:var(--mut);font-size:.9rem}
+/* trip summary + price */
+.srow2{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.srow2:first-child{border-top:0;padding-top:2px}
+.srow2 .ic{width:28px;text-align:center;font-size:1.1rem;flex:none}
+.srow2 b{display:block;font-weight:600}.srow2 small{display:block;color:var(--mut);font-size:.92rem}
+.pbox{background:var(--soft);border-radius:16px;padding:10px 14px;margin-top:12px}
+.pr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:.98rem}
+.pr span:first-child{color:var(--mut)}.pr.save span{color:var(--ok)!important;font-weight:600}
+.pr.t{border-top:1.5px solid var(--line);margin-top:6px;padding-top:10px;font-size:1.25rem;font-weight:800}.pr.t span:first-child{color:var(--fg)}
+/* pay */
+.upi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.upi button{min-height:64px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;gap:2px;text-align:center;padding:6px}
+.upi button small{font-weight:500;color:var(--mut);font-size:.8rem}
+.upi button.on{border:2px solid var(--cta);background:var(--brandsoft)}
+.cta.pay{background:var(--ok);color:var(--card)}
+/* seats */
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--line)}
+.legend i.f,.st.f{background:var(--okbg);border-color:var(--ok)}.legend i.x,.st.x{background:var(--infobg);border-color:var(--info)}.legend i.p,.st.p{background:var(--warnbg);border-color:var(--warn)}.legend i.t,.st.t{background:var(--soft);border-color:var(--soft)}
+.smap{display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px 0}
+.srow{display:flex;gap:5px;align-items:center}
+.srow .rn{width:18px;text-align:center;font-size:.75rem;color:var(--mut)}.srow .rn.cl{width:36px}.srow .gap{width:12px}
+.st{width:36px;height:36px;border-radius:10px 10px 6px 6px;border:1.5px solid var(--line);background:var(--card);font-size:.72rem;font-weight:700;text-align:center}
+.st.t{color:var(--mut)}.st.me{background:var(--cta);border-color:var(--cta);color:var(--ctafg)}.st.oth{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+/* loaders */
+.load{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.load .rt{display:flex;align-items:center;gap:10px}.load .rt b{font-size:1.3rem}
+.track{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--mut) 0 6px,transparent 6px 12px);position:relative}
+.track i{position:absolute;top:-13px;left:0;font-style:normal;font-size:22px;animation:fly 1.4s ease-in-out infinite}
+@keyframes fly{0%{left:0;opacity:.2}30%{opacity:1}100%{left:calc(100% - 22px);opacity:.2}}
+.load ol{list-style:none;margin:12px 0 0;padding:0;color:var(--mut);font-size:1rem}
+.load li{padding:3px 0}.load li.y{color:var(--fg)}.load li.y:before{content:"✓ ";color:var(--ok);font-weight:800}
+/* ticket + next steps */
+.tkt{border-radius:20px;overflow:hidden;background:var(--card);border:1.5px solid var(--line)}
+.tkt .hd{background:var(--ok);color:var(--card);padding:12px 16px;display:flex;justify-content:space-between;font-weight:700}
+.tkt .bd{padding:16px}
+.leg2{display:flex;justify-content:space-between;align-items:center;gap:8px}.leg2+.leg2{margin-top:12px}
+.leg2 b{font-size:1.6rem;display:block}.leg2 small{color:var(--mut);font-size:.9rem;display:block}
+.leg2 .mid{flex:1;text-align:center;border-bottom:1.5px dashed var(--line);padding-bottom:4px;font-size:.92rem}.leg2 .r{text-align:right}
+.pn{border-top:1.5px dashed var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--mut)}
+.pn b{font-size:1.3rem;letter-spacing:.1em;color:var(--fg)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tl li:first-child{border-top:0}
+.tl .ic{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.tl b{display:block;font-weight:600}.tl small{color:var(--mut);font-size:.92rem}
+@media (prefers-reduced-motion:reduce){.dots span,.track i,.flash{animation:none}}
+
+html[data-font="atkinson"]{--ff:"Atkinson Hyperlegible","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+html[data-font="nunito"]{--ff:"Nunito","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+.segs{display:flex;gap:8px}.segs button{flex:1;min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;text-align:center;line-height:1.1;padding:4px}
+.segs button.on,.fpick.on{border-color:var(--cta);box-shadow:inset 0 0 0 1.5px var(--cta)}
+.fpick{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;background:var(--card);font-size:1.1rem}.fpick+.fpick{margin-top:8px}.fpick small{color:var(--mut);font-size:.85rem}
+.prev{margin:16px 0 4px;padding:14px 16px;border-radius:18px;background:var(--soft);font-size:1.06rem}
+</style>
+<style>
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+#chat>*{flex-shrink:0}
+#chat>.card,#chat>.load,#chat>.sum{align-self:stretch}
+.try{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none;flex:none}
+.try[hidden]{display:none}
+.try button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;font-size:.9rem;white-space:nowrap}
+.bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex:none}
+.bar input{flex:1;min-height:52px;border:1.5px solid var(--line);border-radius:26px;padding:0 18px;font-size:1.05rem;background:var(--card);color:var(--fg);font-family:inherit;outline:none}
+.bar input:focus{border-color:var(--cta)}
+.mic{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.3rem;flex:none}
+.mic[hidden]{display:none}.mic.on{background:var(--cta);border-color:var(--cta);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--cta) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.tsum [data-edit]{position:relative;cursor:pointer;padding-right:70px}.chg{position:absolute;right:0;top:4px;color:var(--cta);font-weight:600;font-size:.9rem}
+.send{width:52px;height:52px;border-radius:50%;background:var(--cta);color:var(--ctafg);font-size:1.4rem;flex:none;text-align:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.stx{font-size:1.05rem;line-height:1.45}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.city2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left}
+.city2 b{font-size:1.1rem}.city2 small{color:var(--mut);font-size:.85rem}.city2.other{border-style:dashed}
+.city2:active,.city2:hover{border-color:var(--cta)}
+.tsum{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.tsum>div{display:flex;flex-direction:column;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tsum b{font-size:1.1rem}.tsum small{color:var(--mut)}
+.ocard .ohead{display:flex;flex-direction:column;margin-bottom:8px}.ocard .ohead b{font-size:1.15rem}.ocard .ohead small{color:var(--mut)}
+.ocard .tot{font-weight:800;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.ocard .cta{margin-top:10px}
+.gate{position:absolute;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:28px 20px;gap:14px;overflow:auto}
+.gate h1{font-size:1.7rem;margin:8px 0 0}.gate p{color:var(--mut);margin:0;line-height:1.45}
+.gate .kbig{width:84px;height:84px;border-radius:50%;background:url(data:image/png;base64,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) center/cover}
+.gate input{min-height:56px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font-size:1.2rem;background:var(--card);color:var(--fg);font-family:inherit;letter-spacing:.04em}
+.gate .otp{letter-spacing:.6em;text-align:center}
+.apps{display:flex;flex-direction:column;gap:10px}.app{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left}
+.app .ic{font-size:1.5rem;width:36px;text-align:center}.app div{flex:1;display:flex;flex-direction:column}.app small{color:var(--mut)}
+.app .tg{font-weight:700;color:var(--mut)}.app.on{border-color:var(--cta)}.app.on .tg{color:var(--cta)}
+.gate .cta{margin-top:auto}.gate .col .cta,.gate .row2 .cta{margin-top:0}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;flex:none}.prog i{display:block;height:100%;background:var(--cta);transition:width .3s}
+.gate .back{align-self:flex-start;margin:-4px 0 -6px}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:1.5px solid var(--line);border-radius:28px;background:var(--card);font-size:1.05rem;font-weight:600}
+.gl{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#4285F4;font-weight:800;font-family:Arial,sans-serif}.gl.big{width:44px;height:44px;font-size:1.4rem;border:1px solid var(--line)}
+.gsheet{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 8px}.gsheet h2{margin:6px 0 0;font-size:1.3rem}
+.acct{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;border-top:1px solid var(--line);text-align:left}.acct div{display:flex;flex-direction:column}.acct small{color:var(--mut)}
+.av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--cta);color:var(--ctafg);font-weight:700}
+.perm{align-self:stretch;text-align:left;margin:8px 0;padding-left:20px;line-height:1.8}
+.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:#fff;font-weight:800;font-size:.95rem;flex:none}
+.city2.sel{border-color:var(--cta)}
+details.a2{margin-top:10px;font-size:.72rem;color:var(--mut);opacity:.6}details.a2 summary{cursor:pointer;width:max-content;margin-left:auto}
+details.a2 pre{white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
+
+.vhead,.vbar{display:none}.vmode .top,.vmode #form,.vmode .try{display:none!important}
+.vmode .vhead{display:flex;justify-content:center;position:relative;padding:10px 16px 2px;flex:none}
+.vhead .wm{position:absolute;left:18px;top:16px;font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+.vk{width:60px;height:60px;border-radius:50%;background:#fff url(data:image/png;base64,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) center/cover;border:3px solid var(--line);transition:width .35s,height .35s,margin .35s,border-color .2s}
+.vfresh .vk{width:176px;height:176px;margin:44px 0 20px;border-width:5px}
+[data-v=listening] .vk{border-color:var(--cta)}[data-v=speaking] .vk{border-color:#4B4FA8;animation:vtalk 1s ease-in-out infinite}
+@keyframes vtalk{50%{transform:scale(1.04)}}
+.vdiv{align-self:center;font-size:.9rem;color:var(--mut);padding:2px 10px}
+.vmode .vbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:10px 24px calc(14px + env(safe-area-inset-bottom));flex:none}
+.vside{display:flex;flex-direction:column;align-items:center;gap:4px;justify-self:start;font-size:.85rem;color:var(--fg)}.vxs{justify-self:end}.err{color:#E5532D;margin:0;font-weight:600}
+.vb{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin-top:8px}.vkb{justify-self:start}.vx{justify-self:end;background:#E5532D;color:#fff}
+.vmid{display:flex;flex-direction:column;align-items:center;gap:6px}.vst{font-size:1.05rem;font-weight:600;color:var(--fg);min-height:1.2em;white-space:nowrap}
+.vmic{width:68px;height:68px;border-radius:50%;background:var(--soft);display:grid;place-items:center;box-shadow:0 0 0 calc(var(--lv,0)*16px) rgba(239,104,56,.3);transition:box-shadow .08s}
+[data-v=listening] .vmic{background:var(--cta);color:var(--ctafg)}[data-v=thinking] .vmic{opacity:.6}
+.talk{width:52px;height:52px;border-radius:50%;background:var(--cta);color:var(--ctafg);flex:none;display:grid;place-items:center}
+#form:not(.typed) .send{display:none}#form.typed .talk{display:none}.mic{display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){[data-v=speaking] .vk{animation:none}.vk{transition:none}}
+</style></head>
+<body><div id="app">
+<header class="top"><span class="kav"></span><div class="who"><b>Kaju</b><small id="kst">Here to help</small></div><button class="ib" data-act="size" aria-label="Text size, letters and language">Aa</button><button class="ib" data-act="theme"></button><button class="ib" data-act="more" aria-label="Tester tools">⋯</button></header>
+<div id="chat" role="log" aria-live="polite"></div>
+<div class="try" id="try" hidden></div>
+<form class="bar" id="form"><button type="button" class="mic" id="mic" aria-label="Speak to Kaju" hidden>🎤</button><input id="inp" placeholder="Type or say anything" autocomplete="off" enterkeyhint="send" aria-label="Message Kaju"><button class="send" aria-label="Send">↑</button></form>
+</div>
+<script>
+// Live build only: real LLM (NVIDIA) + ElevenLabs voice through /api/*. Everything else is mocked.
+window.KAJU_LIVE=true;
+window.KAJU_PROFILE=(()=>{try{return JSON.parse(localStorage.getItem('kaju-live-profile'))}catch(e){return null}})();
+const appsOf=k=>(window.KAJU_PROFILE?.apps?.[k]||[]).join(', ')||'none connected';
+const LIVE_RULES=()=>`Kaju can do everyday tasks through the user's connected apps (all of this is a demo, nothing is real). Connected apps: food: ${appsOf('food')}; groceries: ${appsOf('grocery')}; cabs: ${appsOf('cab')}; medicines: ${appsOf('meds')}; payment and bills: ${appsOf('pay')}. Use ONLY connected apps, and put the app name first in "from" (e.g. "Zomato · Tunday Kababi"). If a needed category has none connected, say so and offer to connect one. Saved address: Home, ${cname(HOME)}. Pay with the first payment app.
+For a non-flight task: ask at most one short question only if something important is missing (what to order, or where to go), otherwise propose it at once as an OrderCard with realistic Indian prices in rupees and an eta, and set intent "other". Food: suggest a well-known local restaurant and 1-3 items. Groceries: common brands. Cab: any place name is the destination (a station, airport, hospital, market, a relative's area); never ask "where to" if a place was said. Show the card at once: title "Cab to <place>", from "<cab app> · Home to <place>", one item "Ride to <place>" with a realistic fare, feeLabel "Booking fee", eta like "Driver arrives in 4 min". IMPORTANT: whenever you propose food, groceries, a cab, a bill or medicines, "a2ui" MUST contain the OrderCard (the user can only confirm by tapping it); "a2ui":null is only for greetings and small talk. Never say anything is paid, booked or ordered until the user taps Confirm on the card. If the user names the place or the items, never ask anything first: show the card at once. Set "feeLabel" to what the fee is ("Delivery fee", "Booking fee", "Convenience fee"), in the user's language. Bills: always an OrderCard; never ask the amount; the connected account already knows it, so show a realistic bill (e.g. UPPCL electricity, ₹1,840, due 24 Dec) right away, with "from":"<payment app> · <local electricity board>" and "eta":"Due 24 Dec · paid the moment you confirm". After an order is placed (you will see [order placed: ...]) do not order it again.
+In "say" never mention OrderCard, JSON or any technical word; talk like a person ("Here is your order from …"). Flights never use OrderCard: set intent "flight" and use the flight fields. International cities in the list (Colombo for Sri Lanka, Dubai, Kathmandu, Bangkok, Singapore, Maldives, Kuala Lumpur, London) are bookable: set "to" right away; the app reminds about passports, so do not ask about them.
+Example of the shape only (pick a real, well-known restaurant in the user's city that fits the dish; do not reuse this one). For "order 2 paneer butter masala": {"say":"Here is your order from Moti Mahal. Shall I place it?","set":{},"intent":"other","a2ui":{"version":"1.0","createSurface":{"surfaceId":"o1","catalogId":"kaju:flight/v1","components":[{"id":"root","component":"OrderCard","title":"Dinner from Moti Mahal","from":"Swiggy · Moti Mahal","items":[{"name":"Paneer Butter Masala","qty":2,"price":320}],"fee":40,"eta":"Arrives in 35 min"}],"dataModel":{}}}}`;
+const ORDER_DOC=`
+- {"id","component":"OrderCard","title":string,"from":string,"items":[{"name":string,"qty":int,"price":int}],"fee"?:int,"feeLabel"?:string,"eta"?:string}  (for food, grocery, cab, bill or medicine orders; it has its own Confirm and pay button, so add no other buttons)`;
+
+</script>
+<script>
+let HOME='LKO';const uname=()=>(window.KAJU_PROFILE?.name||'Rakesh').split(' ')[0];
+const CITIES=[
+['LKO','Lucknow','Chaudhary Charan Singh',['lucknow'],0],
+['DEL','Delhi','Indira Gandhi (main)',['delhi','new delhi','dilli','dehli'],1],
+['BOM','Mumbai','Chhatrapati Shivaji (main)',['mumbai','bombay','bambai'],1],
+['BLR','Bengaluru','Kempegowda',['bengaluru','bangalore','banglore','bangaluru','bengaluru','blr'],0],
+['HYD','Hyderabad','Rajiv Gandhi',['hyderabad','hydrabad'],0],
+['MAA','Chennai','Chennai',['chennai','madras','chenai'],0],
+['CCU','Kolkata','Netaji Subhas',['kolkata','calcutta','calcuta'],0],
+['PNQ','Pune','Pune',['pune'],0],
+['GOI','Goa','Dabolim',['goa'],0],
+['GOX','North Goa','Mopa',['mopa','north goa'],0],
+['JAI','Jaipur','Jaipur',['jaipur'],0],
+['AMD','Ahmedabad','Sardar Vallabhbhai Patel',['ahmedabad','ahmdabad','amdavad'],0],
+['PAT','Patna','Jay Prakash Narayan',['patna'],0],
+['VNS','Varanasi','Lal Bahadur Shastri',['varanasi','banaras','kashi','varansi'],0],
+['IXC','Chandigarh','Chandigarh',['chandigarh'],0],
+['DED','Dehradun','Jolly Grant',['dehradun','mussoorie'],0],
+['SXR','Srinagar','Sheikh ul-Alam',['srinagar','kashmir','shrinagar'],0],
+['IXJ','Jammu','Jammu',['jammu'],0],
+['IXL','Leh','Kushok Bakula Rimpochee',['leh','ladakh'],0],
+['ATQ','Amritsar','Sri Guru Ram Dass Jee',['amritsar'],0],
+['DHM','Dharamshala','Kangra (Gaggal)',['dharamshala','dharamsala','mcleodganj'],0],
+['KUU','Kullu','Bhuntar',['kullu','bhuntar'],0],
+['AYJ','Ayodhya','Maharishi Valmiki',['ayodhya'],0],
+['GOP','Gorakhpur','Gorakhpur',['gorakhpur'],0],
+['IXD','Prayagraj','Prayagraj',['prayagraj','allahabad'],0],
+['AGR','Agra','Agra',['agra'],0],
+['UDR','Udaipur','Maharana Pratap',['udaipur'],0],
+['JDH','Jodhpur','Jodhpur',['jodhpur'],0],
+['IDR','Indore','Devi Ahilya Bai Holkar',['indore'],0],
+['BHO','Bhopal','Raja Bhoj',['bhopal'],0],
+['NAG','Nagpur','Dr. Babasaheb Ambedkar',['nagpur'],0],
+['RPR','Raipur','Swami Vivekananda',['raipur'],0],
+['IXR','Ranchi','Birsa Munda',['ranchi'],0],
+['BBI','Bhubaneswar','Biju Patnaik',['bhubaneswar','bhubaneshwar','puri'],0],
+['GAU','Guwahati','Lokpriya Gopinath Bordoloi',['guwahati','gauhati','assam'],0],
+['IXB','Bagdogra','Bagdogra',['bagdogra','siliguri'],0],
+['IXA','Agartala','Maharaja Bir Bikram',['agartala'],0],
+['IMF','Imphal','Bir Tikendrajit',['imphal'],0],
+['BDQ','Vadodara','Vadodara',['vadodara','baroda'],0],
+['STV','Surat','Surat',['surat'],0],
+['RAJ','Rajkot','Rajkot',['rajkot'],0],
+['IXU','Aurangabad','Aurangabad',['aurangabad','sambhajinagar'],0],
+['SAG','Shirdi','Shirdi',['shirdi'],0],
+['COK','Kochi','Cochin',['kochi','cochin','kerala'],0],
+['TRV','Thiruvananthapuram','Trivandrum',['thiruvananthapuram','trivandrum'],0],
+['IXE','Mangaluru','Mangaluru',['mangaluru','mangalore'],0],
+['CJB','Coimbatore','Coimbatore',['coimbatore'],0],
+['IXM','Madurai','Madurai',['madurai'],0],
+['TIR','Tirupati','Tirupati',['tirupati','tirumala'],0],
+['VTZ','Visakhapatnam','Visakhapatnam',['visakhapatnam','vizag'],0],
+['VGA','Vijayawada','Vijayawada',['vijayawada'],0],
+['IXZ','Port Blair','Veer Savarkar',['port blair','andaman'],0],
+['CMB','Colombo','Bandaranaike',['colombo','sri lanka','srilanka','shri lanka'],0,1],
+['DXB','Dubai','Dubai International',['dubai'],0,1],
+['KTM','Kathmandu','Tribhuvan',['kathmandu','nepal'],0,1],
+['BKK','Bangkok','Suvarnabhumi',['bangkok','thailand'],0,1],
+['SIN','Singapore','Changi',['singapore'],0,1],
+['MLE','Maldives','Velana (Male)',['maldives'],0,1],
+['KUL','Kuala Lumpur','Kuala Lumpur',['kuala lumpur','malaysia'],0,1],
+['LHR','London','Heathrow',['london'],0,1]];
+const NOAIR={mathura:['Delhi (DEL)','DEL','about 3 hours by road'],rishikesh:['Dehradun (DED)','DED','about 45 min by road'],haridwar:['Dehradun (DED)','DED','about 1 hour by road'],manali:['Kullu (KUU)','KUU','about 1.5 hours by road'],katra:['Jammu (IXJ)','IXJ','about 2 hours by road'],'vaishno devi':['Jammu (IXJ)','IXJ','about 2 hours by road to Katra'],gulmarg:['Srinagar (SXR)','SXR','about 1.5 hours by road'],pahalgam:['Srinagar (SXR)','SXR','about 2.5 hours by road'],darjeeling:['Bagdogra (IXB)','IXB','about 3 hours by road'],gangtok:['Bagdogra (IXB)','IXB','about 4 hours by road'],ooty:['Coimbatore (CJB)','CJB','about 3 hours by road'],munnar:['Kochi (COK)','COK','about 4 hours by road'],shimla:['Chandigarh (IXC)','IXC','about 3 hours by road'],kedarnath:['Dehradun (DED)','DED','then road and trek'],rameswaram:['Madurai (IXM)','IXM','about 3.5 hours by road']};
+const intl=c=>!!byCode(c)?.[5];
+const byCode=c=>CITIES.find(x=>x[0]===c);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const sod=d=>{d=new Date(d);d.setHours(0,0,0,0);return d};
+const TODAY=sod(new Date());
+const MAXD=(()=>{const d=new Date(TODAY);d.setMonth(d.getMonth()+11);return d})();
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return sod(x)};
+const fmt=d=>d?DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]:'';
+const inRange=d=>d>=TODAY&&d<=MAXD;
+const $=s=>document.querySelector(s);
+const chat=$('#chat');
+let S,LOG,STYLE='B';
+function fresh(){S={when:'',nonstop:false,names:null,from:HOME,fromGuess:true,to:null,going:null,trip:'one',ret:null,adults:1,kids:0,infants:0,cardEl:null,searched:false};LOG=[]}
+fresh();
+const log=(t,d)=>{LOG.push({t:new Date().toISOString().slice(11,19),e:t,d});try{localStorage.setItem('kaju-entry-log',JSON.stringify(LOG))}catch(e){}};
+function scroll(){chat.scrollTop=chat.scrollHeight}
+function msg(cls,t){const e=document.createElement('div');e.className='m '+cls;e.textContent=t;chat.appendChild(e);scroll();return e}
+function note(t){const e=document.createElement('div');e.className='note';e.textContent=t;chat.appendChild(e);scroll()}
+function kaju(t,delay=350){return new Promise(r=>{const e=document.createElement('div');e.className='m k dots';e.innerHTML='<span></span><span></span><span></span>';chat.appendChild(e);scroll();setTimeout(()=>{e.classList.remove('dots');e.textContent=t;scroll();r(e)},delay)})}
+function options(list){const w=document.createElement('div');w.className='opts';list.forEach(([label,fn,sec])=>{const b=document.createElement('button');b.className='opt'+(sec?' sec':'');b.textContent=label;b.onclick=()=>{w.remove();log('tap',label);fn()};w.appendChild(b)});chat.appendChild(w);scroll()}
+const whoText=()=>{const p=[];if(S.adults)p.push(S.adults===1&&!S.kids&&!S.infants?'Just me':S.adults+(S.adults>1?' adults':' adult'));if(S.kids)p.push(S.kids+(S.kids>1?' children':' child'));if(S.infants)p.push(S.infants+(S.infants>1?' infants':' infant'));return p.join(', ')};
+const cname=c=>c?byCode(c)?.[1]||c:'';
+function ready(){return S.from&&S.to&&S.going&&S.trip&&(S.trip==='one'||S.ret)}
+function chipHTML(label,val,key,hint){const empty=!val;return `<div class="row"><span class="l">${label}</span><button class="chip ${empty?'empty':''}" data-k="${key}">${empty?'Add':val}${hint?` <small>${hint}</small>`:''}</button></div>`}
+function renderCard(){
+ if(!S.cardEl){S.cardEl=document.createElement('div');S.cardEl.className='card';chat.appendChild(S.cardEl)}
+ if(STYLE==='B')renderB();else renderA();
+ S.cardEl.classList.remove('flash');void S.cardEl.offsetWidth;S.cardEl.classList.add('flash');scroll()}
+function dparts(d){return d?{big:d.getDate()+' '+MON[d.getMonth()],sub:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}:null}
+function renderB(){
+ const f=S.from?byCode(S.from):null,t=S.to?byCode(S.to):null,one=S.trip==='one';
+ const city=(c,k,lab,hint)=>`<button class="cb ${c?'':'empty need'}" data-k="${k}"><span class="lab">${lab}${hint?' · '+hint:''}</span><span class="big">${c?c[1]:'Choose city'}</span><span class="sub">${c?c[0]+' · '+c[2]+' airport':'Airport'}</span></button>`;
+ const g=dparts(S.going),r=dparts(S.ret);
+ let h=`<div class="seg2"><button data-trip="one" class="${one?'on':''}">One way</button><button data-trip="return" class="${one?'':'on'}">Return trip</button></div>`;
+ h+=`<div class="route">${city(f,'from','FROM',S.fromGuess?'your home city':'')}${city(t,'to','TO','')}<button class="swap" aria-label="Swap">⇅</button></div>`;
+ h+=`<div class="two"><button class="db ${g?'':'empty need'}" data-k="going"><span class="lab">Going on</span><span class="big">${g?g.big:'Add date'}</span><span class="sub">${g?g.sub:'&nbsp;'}</span></button>`;
+ h+=`<button class="db ${one?'off':(r?'':'empty need')}" data-k="ret"><span class="lab">Coming back</span><span class="big">${one?'+ Add return':(r?r.big:'Add date')}</span><span class="sub">${one?'&nbsp;':(r?r.sub:'&nbsp;')}</span></button></div>`;
+ h+=`<button class="tb" data-k="who"><span class="lab">Who's going</span><span class="big">${whoText()}</span></button>`;
+ h+=`<button class="cta" ${ready()?'':'disabled'}>Find flights</button>`;
+ S.cardEl.innerHTML=h;
+ S.cardEl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;log('field',k);if(k==='ret'&&one){S.trip='return';renderCard();}openPicker(k)});
+ S.cardEl.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{const v=b.dataset.trip;log('trip',v);S.trip=v;if(v==='one')S.ret=null;changed('Trip');if(v==='return'&&!S.ret)setTimeout(()=>calendar('ret'),200)});
+ S.cardEl.querySelector('.swap').onclick=()=>{const a=S.from;S.from=S.to;S.to=a;S.fromGuess=false;log('swap');changed('Swap')};
+ S.cardEl.querySelector('.cta').onclick=()=>{log('search');doSearch()};
+}
+function renderA(){
+ const f=S.from?cname(S.from)+' ('+S.from+')':'',t=S.to?cname(S.to)+' ('+S.to+')':'';
+ const fa=S.from&&byCode(S.from)[4]?'main airport':'';
+ let h='<h4>✈ FLIGHT · TAP ANYTHING TO CHANGE</h4>';
+ h+=chipHTML('From',f,'from',S.fromGuess?'your home city':fa);
+ h+=chipHTML('To',t,'to',S.to&&byCode(S.to)[4]?'main airport':'');
+ h+=chipHTML('Going',S.going?fmt(S.going):'','going');
+ h+=chipHTML('Trip',S.trip?(S.trip==='one'?'One way':'Return'):'','trip');
+ if(S.trip==='return')h+=chipHTML('Return',S.ret?fmt(S.ret):'','ret');
+ h+=chipHTML('Who',whoText(),'who');
+ h+=`<button class="cta" ${ready()?'':'disabled'}>${S.searched?'Search again':'Find flights'}</button>`;
+ S.cardEl.innerHTML=h;
+ S.cardEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{log('chip',b.dataset.k);openPicker(b.dataset.k)});
+ S.cardEl.querySelector('.cta').onclick=()=>{log('search',{...S,cardEl:0});doSearch()};
+ // highlight what's still needed
+ S.cardEl.querySelectorAll('.chip.empty').forEach(c=>c.classList.add('need'));
+ scroll();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function doSearch(){
+ S.searched=true;renderCard();
+ const el=document.createElement('div');el.className='load';
+ el.innerHTML=`<div class="rt"><b>${S.from}</b><div class="track"><i>✈</i></div><b>${S.to}</b></div><small>${fmt(S.going)}${S.trip==='return'?' · '+fmt(S.ret):''} · ${whoText().toLowerCase()}</small>`;
+ chat.appendChild(el);scroll();
+ await wait(1800);
+ const r=document.createElement('div');r.className='res';
+ r.innerHTML=`<b>3 flights found</b>${cname(S.from)} → ${cname(S.to)} · flight cards come next (Entry prototype ends here)`;
+ el.replaceWith(r);scroll();
+}
+function closeSheet(){document.querySelectorAll('.scrim').forEach(e=>e.remove())}
+function sheet(title,bodyFn,foot){
+ closeSheet();const s=document.createElement('div');s.className='scrim';
+ s.innerHTML=`<div class="sheet"><h3>${title}</h3><div class="body"></div>${foot||''}</div>`;
+ s.onclick=e=>{if(e.target===s)closeSheet()};$('#app').appendChild(s);
+ bodyFn(s.querySelector('.body'),s);return s}
+let after=null; // what to do after a field changes
+function changed(what){
+ const was=S.searched;renderCard();
+ if(was&&ready())doSearch()
+}
+function pickCity(key,asked){
+ sheet(key==='from'?'From where?':'To where?',(b)=>{
+  const inp=document.createElement('input');inp.className='s';inp.placeholder='Search city';b.appendChild(inp);
+  const list=document.createElement('div');b.appendChild(list);
+  const draw=()=>{const q=inp.value.toLowerCase();list.innerHTML='';CITIES.filter(c=>!q||c[3].some(a=>a.includes(q))||c[1].toLowerCase().includes(q)).forEach(c=>{const x=document.createElement('button');x.className='city';x.innerHTML=`<span>${c[1]} <small>${c[0]}</small></span><small>${c[4]?'main airport':''}</small>`;x.onclick=()=>{S[key]=c[0];if(key==='from')S.fromGuess=false;closeSheet();log('city',{key,v:c[0]});afterCity(key)};list.appendChild(x)})};
+  inp.oninput=draw;draw();if(!asked)setTimeout(()=>inp.focus(),50)})}
+function afterCity(key){
+ if(S.from&&S.to&&S.from===S.to){renderCard();sameCity();return}
+ changed(key==='from'?'From':'To')}
+function sameCity(){
+ kaju(`${cname(S.from)} to ${cname(S.to)}? Which one is wrong?`).then(()=>options([['Change From',()=>pickCity('from')],['Change To',()=>pickCity('to')]]))}
+function calendar(key){
+ const min=key==='ret'&&S.going?S.going:TODAY;
+ const cur=key==='ret'?S.ret:S.going;
+ sheet(key==='ret'?'Return date':'Going date',(b)=>{
+  let d=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+  for(let m=0;m<12;m++){
+   const first=new Date(d.getFullYear(),d.getMonth()+m,1);
+   const h=document.createElement('div');h.className='mon';h.textContent=MON[first.getMonth()]+' '+first.getFullYear();b.appendChild(h);
+   const g=document.createElement('div');g.className='grid';DOW.forEach(n=>{const x=document.createElement('div');x.className='dn';x.textContent=n[0];g.appendChild(x)});
+   for(let i=0;i<first.getDay();i++)g.appendChild(document.createElement('div'));
+   const dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+   for(let i=1;i<=dim;i++){const dt=new Date(first.getFullYear(),first.getMonth(),i);const x=document.createElement('button');x.className='d';x.textContent=i;
+    x.disabled=dt<min||dt>MAXD;if(+dt===+TODAY)x.classList.add('today');if(cur&&+dt===+cur)x.classList.add('sel');
+    x.onclick=()=>{S[key==='ret'?'ret':'going']=dt;if(key==='going'&&S.ret&&S.ret<dt)S.ret=null;closeSheet();log('date',{key,v:dt.toISOString().slice(0,10)});changed(key==='ret'?'Return':'Going');if(key==='going'&&S.trip==='return'&&!S.ret)setTimeout(()=>calendar('ret'),250)};g.appendChild(x)}
+   b.appendChild(g)}
+  const c=b.querySelector('.sel');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)})}
+function pickTrip(){
+ sheet('One way or return?',(b)=>{
+  const w=document.createElement('div');w.className='seg';
+  [['one','One way'],['return','Return']].forEach(([v,l])=>{const x=document.createElement('button');x.className='opt'+(S.trip===v?' on':'');x.textContent=l;x.onclick=()=>{S.trip=v;if(v==='one')S.ret=null;closeSheet();log('trip',v);changed('Trip');if(v==='return'&&!S.ret)setTimeout(()=>calendar('ret'),250)};w.appendChild(x)});b.appendChild(w)})}
+function pickWho(){
+ sheet('Who is flying?',(b)=>{
+  const draw=()=>{b.innerHTML='';[['adults','Adults','12 years and older',1],['kids','Children','2 to 11 years',0],['infants','Infants','Under 2, on lap',0]].forEach(([k,l,sub,min])=>{
+   const r=document.createElement('div');r.className='step';r.innerHTML=`<div>${l}<small>${sub}</small></div><div class="ctr"><button aria-label="Less">−</button><b>${S[k]}</b><button aria-label="More">+</button></div>`;
+   const [m,p]=r.querySelectorAll('button');
+   m.onclick=()=>{if(S[k]>min){S[k]--;draw()}};
+   p.onclick=()=>{if(k==='infants'&&S.infants>=S.adults)return;if(S[k]<9){S[k]++;draw()}};
+   b.appendChild(r)})};
+  draw()},`<button class="cta" id="whoDone">Done</button>`).querySelector('#whoDone').onclick=()=>{closeSheet();log('who',whoText());changed('Who')}}
+function openPicker(k){if(k==='from'||k==='to')pickCity(k);else if(k==='going')calendar('going');else if(k==='ret')calendar('ret');else if(k==='trip')pickTrip();else pickWho()}
+
+// ---------- understanding typed text ----------
+function findCities(t){
+ const out=[];
+ CITIES.forEach(c=>c[3].forEach(a=>{const re=new RegExp('\\b'+a+'\\b','g');let m;while((m=re.exec(t)))out.push({code:c[0],i:m.index,len:a.length})}));
+ Object.keys(NOAIR).forEach(a=>{const i=t.indexOf(a);if(i>=0)out.push({noair:a,i,len:a.length})});
+ return out.sort((a,b)=>a.i-b.i)}
+function parseDate(t){
+ // returns {date}|{vague:[dates]}|{bad:true}|null
+ let m;
+ if(/\byesterday\b|\blast (week|month)\b/.test(t))return{bad:true};
+ if(/\bday after( tomorrow)?\b|\bparso\b/.test(t))return{date:addD(TODAY,2)};
+ if(/\btomorrow\b|\bkal\b/.test(t))return{date:addD(TODAY,1)};
+ if(/\btoday\b|\baaj\b/.test(t))return{date:TODAY};
+ if(/after diwali/.test(t)){return{vague:[new Date(2027,9,30),new Date(2027,9,31),new Date(2027,10,1)].map(sod)}}
+ if(/(before|for|at) diwali/.test(t)){return{vague:[new Date(2027,9,25),new Date(2027,9,26),new Date(2027,9,27)].map(sod)}}
+ if(/weekend/.test(t)){let d=TODAY;while(d.getDay()!==6)d=addD(d,1);return{vague:[addD(d,-1),d,addD(d,1)]}}
+ if(/next week/.test(t)){let d=addD(TODAY,1);while(d.getDay()!==1)d=addD(d,1);return{vague:[d,addD(d,1),addD(d,2)]}}
+ const mp=MONL.map(x=>x.slice(0,3)).join('|');
+ let re=new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s*)?('+mp+')[a-z]*(?:\\s*(\\d{4}))?','');
+ m=t.match(re);let day,mon,yr;
+ if(m){day=+m[1];mon=MONL.findIndex(x=>x.startsWith(m[2]));yr=m[3]?+m[3]:0}
+ else{re=new RegExp('\\b('+mp+')[a-z]*\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b');m=t.match(re);if(m){mon=MONL.findIndex(x=>x.startsWith(m[1]));day=+m[2];yr=0}}
+ if(day!==undefined){
+  if(day<1||day>new Date(2001,mon+1,0).getDate()+(mon===1))return{bad:true};// 31 Feb, 31 Apr
+  let d=new Date(yr||TODAY.getFullYear(),mon,day);if(d.getDate()!==day)return{bad:true};
+  if(!yr&&d<TODAY)d=new Date(TODAY.getFullYear()+1,mon,day);
+  d=sod(d);return inRange(d)?{date:d}:{bad:true}}
+ m=t.match(/\b(\d{1,2})(?:st|nd|rd|th)\b/);
+ if(m){const dd=+m[1];let d=new Date(TODAY.getFullYear(),TODAY.getMonth(),dd);if(d<TODAY)d=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,dd);d=sod(d);return inRange(d)?{date:d}:{bad:true}}
+ return null}
+const REL={papa:'Papa',dad:'Papa',father:'Papa',pitaji:'Papa',mummy:'Mummy',mom:'Mummy',mother:'Mummy',maa:'Mummy',daughter:'Daughter',beti:'Daughter',riya:'Daughter'};
+function parseWho(t){
+ let a=null,k=0,i=0,found=false;
+ const names=[...new Set((t.match(/\b(papa|dad|father|pitaji|mummy|mom|mother|maa|daughter|beti|riya)\b/g)||[]).map(w=>REL[w]))];
+ const others=(t.match(/\b(wife|husband|friend|brother|sister|son|partner|bhai|didi)\b/g)||[]).length;
+ const self=/\b(me|i|myself|we|us|main|hum)\b|\bwith\b/.test(t)||!/\bfor\b/.test(t);
+ if(names.length+others){a=names.length+others+(self?1:0);found=true}
+ let m0=t.match(/\bhum (do|teen|char|chaar)\b/);if(m0){a={do:2,teen:3,char:4,chaar:4}[m0[1]];found=true}
+ if(/\b(akela|akeli)\b/.test(t)){a=1;found=true}
+ let m=t.match(/(\d+)\s*(?:people|persons|passengers|adults|of us|tickets)/);if(m){a=+m[1];found=true}
+ m=t.match(/family of (\d+)/);if(m){a=+m[1];found=true}
+ m=t.match(/(\d+|a|one|two)\s*(?:kids?|child(?:ren)?)/);if(m){k=({a:1,one:1,two:2})[m[1]]||+m[1];found=true;if(a===null)a=1}
+ m=t.match(/(\d+|a|one)?\s*(?:baby|infant)/);if(m){i=m[1]&&!isNaN(m[1])?+m[1]:1;found=true;if(a===null)a=1}
+ if(/\bme and\b/.test(t)&&a===null){a=2;found=true}
+ if(/\bjust me\b|\balone\b|\bsolo\b/.test(t)){a=1;k=0;i=0;found=true}
+ return found?{adults:a||1,kids:k,infants:i,names:names.length?(self?['You',...names]:names):null}:null}
+function understand(raw){
+ const t=raw.toLowerCase();const r={};
+ const cs=findCities(t);
+ const pre=i=>t.slice(Math.max(0,i-8),i);
+ let from=null,to=null;
+ const homeGo=/going home|go home|back home/.test(t);
+ cs.forEach(c=>{const p=pre(c.i);
+  if(/from\s*$/.test(p)||/\bfrom\b[^.]*$/.test(t.slice(0,c.i))&&!/\bto\b\s*$/.test(p)&&!from&&/from/.test(t.slice(0,c.i)))from=from||c;
+  else if(/\bto\s*$/.test(p)||/\bto\b[^.]*$/.test(t.slice(0,c.i)))to=to||c});
+ if(!from&&!to){const cc=cs.filter(c=>true);
+  if(cc.length>=2){from=cc[0];to=cc[1]}else if(cc.length===1)to=cc[0]}
+ else if(from&&!to){const rest=cs.filter(c=>c!==from);if(rest.length)to=rest[0]}
+ else if(to&&!from){const rest=cs.filter(c=>c!==to&&c.i<to.i);if(rest.length)from=rest[0]}
+ if(from)r.from=from;if(to)r.to=to;
+ if(homeGo){r.homeGo=true}
+ // return / going split
+ let goText=t,retText='';
+ const sp=t.search(/\b(returning|coming back|back on|come back|return on|return(?!\s+(ticket|trip|flight|journey)))\b/);
+ if(sp>=0){goText=t.slice(0,sp);retText=t.slice(sp);r.trip='return'}
+ if(/\bround trip|two way|return ticket|and return|with return\b/.test(t))r.trip='return';
+ if(/\bone[- ]?way\b|\bsingle\b/.test(t))r.trip='one';
+ const g=parseDate(goText);if(g)r.going=g;
+ if(retText){const rr=parseDate(retText);if(rr)r.ret=rr}
+ const w=parseWho(t);if(w)r.who=w;
+ if(/same as last time|same trip|like last time/.test(t))r.repeat=true;
+ const w2=goText.match(/\b(early morning|morning|afternoon|evening|night)\b/);if(w2)r.when=w2[1][0].toUpperCase()+w2[1].slice(1);
+ if(/non[- ]?stop|direct flight/.test(t))r.nonstop=true;
+ if(/\b(i('ll| will| am|'m)? also|me too|add me|i will come|i'll come)\b/.test(t))r.addMe=true;
+ if(/\b(flight|ticket|book|plane|fly|jaana|jana)\b/.test(t))r.intent=true;
+ return r}
+let busy=false;
+async function handle(raw){
+ log('typed',raw);msg('u',raw);
+ const r=understand(raw);
+ const had=S.searched;
+ let did=false,bad=false,askDate=null,noair=null;
+ if(r.repeat){S.from='LKO';S.fromGuess=false;S.to='BLR';S.adults=1;S.kids=0;S.infants=0;did=true}
+ if(r.from&&!r.from.noair){S.from=r.from.code;S.fromGuess=false;did=true}
+ if(r.to){if(r.to.noair)noair=r.to.noair;else{S.to=r.to.code;did=true}}
+ if(r.homeGo){S.to=HOME;S.from=(r.from&&!r.from.noair)?r.from.code:null;S.fromGuess=false;did=true}
+ if(r.trip){S.trip=r.trip;if(r.trip==='one')S.ret=null;did=true}
+ let over=false,said=[];const was={...S};
+ if(r.who){if(r.who.adults+r.who.kids>9||r.who.infants>r.who.adults)over=true;else{S.adults=r.who.adults;S.kids=r.who.kids;S.infants=r.who.infants;S.names=r.who.names;did=true}}
+ if(r.addMe&&!r.who&&S.names&&S.names.includes('You')){await kaju("You're already on this trip.");return}
+ if(r.addMe&&!r.who){if(S.adults+S.kids>=9)over=true;else{S.adults++;S.names=['You',...(S.names||[]).filter(x=>x!=='You')];did=true;said.push('added you, '+whoText().toLowerCase()+' now')}}
+ if(r.when){S.when=r.when;did=true;said.push(r.when.toLowerCase()+' flights first')}
+ if(r.nonstop){S.nonstop=true;did=true;said.push('non-stop only')}
+ if(r.going){if(r.going.date){S.going=r.going.date;did=true}else if(r.going.vague)askDate=r.going.vague;else if(r.going.bad)bad='going'}
+ if(r.ret){if(r.ret.date){S.ret=r.ret.date;did=true}else if(r.ret.bad)bad='ret'}
+ if(S.trip==='return'&&S.going&&S.ret&&S.ret<S.going){S.ret=null;bad='ret'}
+ // from guess when only destination given
+ if(!S.from&&!r.homeGo&&S.to&&!r.from){S.from=HOME;S.fromGuess=true}
+ if(over){await kaju('Kaju can book up to 9 people at once, and one baby per adult. Shall we book 9 now and the rest after?');return}
+ if(!did&&!askDate&&!bad&&!noair&&r.intent){if(typeof nudge==='function')nudge('Sure!');else await kaju('Sure! Where are we going?');return}
+ if(!did&&!askDate&&!bad&&!noair){
+  log('not_understood',raw);
+  await kaju('Not sure about that. Try "Lucknow to Bengaluru, 28 Dec", or fill the card.');
+  return}
+ if(!S.cardEl||had||true){/* one card, updated in place */}
+   renderCard();
+ if(did&&had&&ready()&&!noair&&!askDate&&!bad&&S.from!==S.to){
+  if(+was.going!==+S.going)said.unshift('changed to '+fmt(S.going));if(was.adults+was.kids!==S.adults+S.kids&&!r.addMe)said.unshift(whoText().toLowerCase()+' now');
+  await kaju((said.length?said.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'Got it. ')+'Your other choices stay. Searching again.');await doSearch()}
+ else if(said.length&&r.addMe)await kaju(said.join(', ').replace(/^./,c=>c.toUpperCase())+'.');
+ if(S.from&&S.to&&S.from===S.to){sameCity();return}
+ if(noair){const n=NOAIR[noair];await kaju(`No airport in ${noair[0].toUpperCase()+noair.slice(1)}. Nearest: ${n[0]}, ${n[2]}.`);
+  options([['Use '+n[0],()=>{S.to=n[1];if(!S.from)S.from=HOME;renderCard();changed('To')}],['Show trains and buses',()=>kaju('Trains and buses come later.')],['Pick another city',()=>pickCity('to')]]);return}
+ if(askDate){await kaju('Which day?');options([...askDate.map(d=>[fmt(d),()=>{S.going=d;changed('Going');if(S.trip==='return'&&!S.ret)calendar('ret')}]),['Other date',()=>calendar('going'),1]]);return}
+ if(bad){log('bad_date',bad);calendar(bad);return}
+}
+
+</script>
+<script>
+// Shared by A and B: money, flights, seats, people sheets, settings, tester tools. Needs core.js first.
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const mod=m=>((m%1440)+1440)%1440;
+const t12=m=>{m=mod(m);let h=Math.floor(m/60);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m%60).padStart(2,'0')+' '+ap};
+const part=m=>{const h=Math.floor(mod(m)/60);return h<6?['🌙','Early morning']:h<12?['🌅','Morning']:h<17?['☀️','Afternoon']:h<21?['🌇','Evening']:['🌙','Night']};
+const durW=m=>(Math.floor(m/60)?Math.floor(m/60)+' hr ':'')+(m%60?m%60+' min':'');
+const AIR=[['IndiGo','6E','#1b2a8a'],['Air India','AI','#c8102e'],['Akasa Air','QP','#f26b21'],['Air India Express','IX','#d4202a'],['SpiceJet','SG','#e2231a']];
+function hash(x){let h=2166136261;for(const c of String(x)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function genFlights(a,b,date){
+ const r=rng(hash(a+b+date.getTime()));const far=intl(a)||intl(b);const bp=(2600+Math.floor(r()*3200))*(far?2.6:1);const hub=c=>['DEL','BOM','BLR','HYD','MAA','CCU','GOI','AMD','PNQ','COK'].includes(c),must=!hub(a)&&!hub(b);const slots=[290,360,420,505,560,650,780,900,1020,1110,1230,1350];const out=[];
+ for(let i=0;i<10;i++){const al=AIR[Math.floor(r()*AIR.length)];const d0=(far?150:70)+Math.floor(r()*100);const stop=must||r()<.2;const nobag=r()<.3;
+  out.push({al:al[0],color:al[2],no:al[1]+' '+(100+Math.floor(r()*880)),dep:slots[Math.floor(r()*slots.length)]+Math.floor(r()*6)*5,dur:stop?d0+95:d0,stop,...(must&&{via:'Delhi'}),bag:!nobag,price:Math.round((bp*(.85+r()*.5)*(nobag?.9:1)-(stop?400:0))/10)*10})}
+ out.sort((x,y)=>x.dep-y.dep);out.forEach((f,i)=>f.id=i);
+ const good=out.filter(f=>!f.stop&&f.dep>=360&&f.dep<1260),pool=good.length?good:out,score=f=>f.price+f.dur*10+(f.bag?0:1950);
+ const best=pool.reduce((x,y)=>score(y)<score(x)?y:x),cheap=out.reduce((x,y)=>y.price<x.price?y:x),fast=out.reduce((x,y)=>y.dur<x.dur?y:x);
+ [[best,"Kaju's pick"],[cheap,'Lowest price'],[fast,'Shortest flight']].forEach(([f,t])=>{if(!f.why)f.why=t});
+ const top=[...new Set([best,cheap,fast])];for(const f of out){if(top.length>=3)break;if(!top.includes(f)&&(!f.stop||must))top.push(f)}
+ return{all:out,top}}
+const RECENT=[['Delhi','DEL'],['Bengaluru','BLR'],['Goa','GOI'],['Mumbai','BOM']];
+const PEOPLE0=[{n:'Rakesh Sharma',r:'You',age:45},{n:'Mohan Sharma',r:'Papa',age:64},{n:'Sunita Sharma',r:'Mummy',age:58},{n:'Riya Sharma',r:'Daughter',age:19,student:true}];
+let PEOPLE=PEOPLE0.map(p=>({...p})),M=null,MODE=0;
+const MODES=['Everything works','Price goes up before paying','Payment fails','Paid, but ticket not issued'];
+const pax=()=>S.adults+S.kids+S.infants;
+// who to tick: the people the user named, else the usual travellers
+const preset=()=>{const by=S.names?PEOPLE.filter(p=>S.names.includes(p.r)):[];return by.length?by:PEOPLE.slice(0,Math.min(pax(),PEOPLE.length))};
+function newTrip(){const o=M,legs=[{from:S.from,to:S.to,date:S.going}];if(S.trip==='return')legs.push({from:S.to,to:S.from,date:S.ret});
+ return M={legs,fl:[],sel:[],ft:legs.map(()=>'saver'),seatMode:legs.map(()=>'any'),seats:legs.map(()=>({})),people:[],bag:0,meal:'none',method:'gpay',rise:0,riseDone:0,phone:window.KAJU_LIVE?(window.KAJU_PROFILE?.phone||''):'+91 98765 43210',gst:null},o&&Object.assign(M,{bag:o.bag,meal:o.meal,phone:o.phone,gst:o.gst,people:o.people.length===pax()?o.people:[]}),M}
+// money: every price shown is for everyone, taxes included
+const disc=p=>!p?1:p.age>=60?.94:p.student?.92:1;
+const fareName=p=>p&&p.age>=60?'senior fare':p&&p.student?'student fare':'';
+const flexi=li=>M.ft[li]==='flexi';
+const base=(f,li,ft)=>Math.round(f.price*((ft||M.ft[li])==='flexi'?1.12:1)/10)*10;
+const ppx=(f,li,p,ft)=>Math.round(base(f,li,ft)*disc(p)/10)*10;
+const fliers=()=>M.people.length?M.people.filter(p=>p.age>=2):Array(S.adults+S.kids).fill(null);
+const babies=()=>M.people.length?M.people.filter(p=>p.age<2).length:S.infants;
+const legTotal=(f,li,ft)=>fliers().reduce((t,p)=>t+ppx(f,li,p,ft),0)+babies()*1500;
+const legSave=(f,li)=>fliers().reduce((t,p)=>t+base(f,li)-ppx(f,li,p),0);
+const legsTotal=()=>M.sel.reduce((t,f,i)=>t+(f?legTotal(f,i):0),0);
+const noBag=()=>M.sel.some((f,i)=>f&&!f.bag&&!flexi(i));
+const bagPrice=()=>noBag()?1950:3600;
+const MEAL={none:['No meal',0],veg:['Veg meal',350],nv:['Non-veg meal',400]};
+const seatsTotal=()=>M.seats.reduce((t,l)=>t+Object.values(l).reduce((a,x)=>a+x.price,0),0);
+const bagTotal=()=>M.bag?bagPrice()*fliers().length:0;
+const mealTotal=()=>M.meal==='none'?0:M.sel.reduce((t,f,i)=>t+(flexi(i)?0:MEAL[M.meal][1]*fliers().length),0);
+const grand=()=>legsTotal()+seatsTotal()+bagTotal()+mealTotal()+(M.rise||0);
+function priceRows(){
+ const n=fliers().length;let h=M.sel.map((f,i)=>f?`<div class="pr"><span>${M.legs[i].from} → ${M.legs[i].to} · ${n} × ${inr(base(f,i))}</span><span>${inr(n*base(f,i))}</span></div>`:'').join('');
+ const sv=M.sel.reduce((t,f,i)=>t+(f?legSave(f,i):0),0);if(sv)h+=`<div class="pr save"><span>Senior / student discount</span><span>−${inr(sv)}</span></div>`;
+ const nb=babies()*M.sel.filter(Boolean).length;if(nb)h+=`<div class="pr"><span>Baby on lap × ${babies()}</span><span>${inr(nb*1500)}</span></div>`;
+ if(seatsTotal())h+=`<div class="pr"><span>Seats</span><span>${inr(seatsTotal())}</span></div>`;
+ if(bagTotal())h+=`<div class="pr"><span>Extra bag</span><span>${inr(bagTotal())}</span></div>`;
+ if(mealTotal())h+=`<div class="pr"><span>${MEAL[M.meal][0]}s</span><span>${inr(mealTotal())}</span></div>`;
+ if(M.rise)h+=`<div class="pr"><span>Airline raised the price</span><span>${inr(M.rise)}</span></div>`;
+ return h+`<div class="pr"><span>Taxes and fees</span><span>Included</span></div><div class="pr t"><span>Total</span><span>${inr(grand())}</span></div>`}
+function breakdown(){sheet('What you pay',b=>{b.innerHTML=priceRows()})}
+// pieces of UI
+function flHTML(f,li,on,why=f.why){const [ic,pt]=part(f.dep),arr=f.dep+f.dur,n=fliers().length+babies();
+ const odd=f.dep<330?'Very early start':f.dep>=1320?'Late at night':'';
+ return `<button class="fl ${on?'sel':''}" data-i="${f.id}" aria-pressed="${!!on}"><div class="fl-a"><span>${ic} ${pt}</span><span><i style="background:${f.color}"></i>${f.al}</span></div>
+ <div class="fl-t">${t12(f.dep)} <span>→</span> ${t12(arr)}${arr>=1440?' <small>next day</small>':''}</div>
+ <div class="fl-m">${durW(f.dur)} · ${f.stop?'1 stop on the way'+(f.via?' via '+f.via:''):'Non-stop'}</div>
+ <div class="fl-b"><span class="badges">${f.bag?'<span class="badge ok">✓ 15 kg bag</span>':'<span class="badge bad">✗ No check-in bag</span>'}${odd?`<span class="badge warn">${odd}</span>`:''}${why?`<span class="badge brand">${why}</span>`:''}</span><span class="fl-p"><b>${inr(legTotal(f,li))}</b><small>${n>1?(n===2?'for both':'for all '+n):'taxes included'}</small></span></div></button>`}
+function choiceHTML(k,title,sub,amt,on){return `<button class="choice ${on?'on':''}" data-c="${k}" aria-pressed="${!!on}"><span class="rd"></span><span class="tx"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${amt?`<span class="amt">${amt}</span>`:''}</button>`}
+function fareChoices(f,li){const sv=base(f,li,'saver'),fx=base(f,li,'flexi'),n=fliers().length;
+ return choiceHTML('saver','No, keep it cheap',`If you cancel, ${sv>3500?`you get back ${inr(sv-3500)} of ${inr(sv)} each`:'you get nothing back'}. Changing the date costs ${inr(2250)}.`,inr(legTotal(f,li,'saver')),M.ft[li]==='saver')
+  +choiceHTML('flexi','Yes, keep it flexible',`Change the date once for free. Cancel and get back ${inr(fx-1500)} each. Seat and meal free.`,'+'+inr((fx-sv)*n),M.ft[li]==='flexi')}
+const PAY=[['gpay','GPay','Used last time'],['phonepe','PhonePe',''],['paytm','Paytm',''],['card','Card or net banking','']];
+const PAYN={gpay:'GPay',phonepe:'PhonePe',paytm:'Paytm',card:'card'};
+const upiHTML=()=>`<div class="upi">${PAY.map(([k,l,s])=>`<button class="${M.method===k?'on':''}" data-pm="${k}" aria-pressed="${M.method===k}"><span>${l}</span>${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
+function tripSummary(){const row=(ic,b,s)=>`<div class="srow2"><span class="ic">${ic}</span><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div></div>`;
+ let h='<div>';M.sel.forEach((f,i)=>{const l=M.legs[i];h+=row('✈️',`${cname(l.from)} → ${cname(l.to)}`,`${fmt(l.date)} · ${t12(f.dep)} to ${t12(f.dep+f.dur)} · ${f.al}${f.stop?' · 1 stop'+(f.via?' via '+f.via:''):''}`)});
+ h+=row('👥',M.people.map(p=>p.n.split(' ')[0]).join(', '),M.people.filter(fareName).map(p=>p.n.split(' ')[0]+': '+fareName(p)).join(' · '));
+ h+=row('💺',M.seats.map((l,i)=>Object.keys(l).length?M.legs[i].from+' → '+M.legs[i].to+': '+Object.values(l).map(x=>x.id).join(', '):'').filter(Boolean).join(' · ')||'Any free seat','');
+ h+=row('🧳',M.bag?(noBag()?'15 kg check-in bag each (added)':'25 kg check-in bag each (10 kg added)'):noBag()?'Cabin bag only (7 kg)':'15 kg check-in + 7 kg cabin bag each','');
+ h+=row('🍱',MEAL[M.meal][0],'');
+ h+=row('↩️',M.ft.every(x=>x==='flexi')?'Flexible fare':'Cheaper fare',M.ft.every(x=>x==='flexi')?'Change the date once for free':'Changing the date costs '+inr(2250)+' + any price difference');
+ return h+'</div>'}
+const pnrOf=()=>Array.from({length:6},(_,i)=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[hash(M.people.map(p=>p.n).join()+i+M.sel[0].no)%32]).join('');
+function bookedHTML(){const l0=M.legs[0],f0=M.sel[0],skipped=M.seatMode.some(m=>m==='any');
+ let h=`<div class="tkt"><div class="hd"><span>✓ Booked</span><span>${inr(grand())} paid</span></div><div class="bd">`;
+ M.sel.forEach((f,i)=>{const l=M.legs[i];h+=`<div class="leg2"><div><b>${l.from}</b><small>${t12(f.dep)}</small></div><div class="mid"><small>${fmt(l.date)}</small>✈ ${f.al}</div><div class="r"><b>${l.to}</b><small>${t12(f.dep+f.dur)}</small></div></div>`});
+ h+=`<div class="pn"><span>${M.people.map(p=>p.n.split(' ')[0]).join(', ')}</span><span>PNR <b>${pnrOf()}</b></span></div></div></div>`;
+ h+=`<div class="card"><h3>What happens next</h3><ul class="tl">
+ <li><span class="ic">✓</span><div><b>Ticket sent</b><small>On WhatsApp ${M.phone} and email</small></div></li>
+ <li><span class="ic">⏰</span><div><b>${fmt(addD(l0.date,-2))}: web check-in opens</b><small>I'll remind you${skipped?' and help you pick seats':''}</small></div></li>
+ <li><span class="ic">🚕</span><div><b>${fmt(addD(l0.date,-1))}: cab to the airport?</b><small>I'll ask you the evening before</small></div></li>
+ <li><span class="ic">🏠</span><div><b>Leave home by ${t12(f0.dep-150)}</b><small>So you reach the airport 2 hours early</small></div></li></ul></div>
+ <div class="row2" style="margin-top:0"><button class="btn2">Share on WhatsApp</button><button class="btn2">Add to calendar</button></div>`;return h}
+// steps that wait: always say what is happening
+function routeLoader(host,a,b,steps,ms=550,cls=''){return new Promise(res=>{const el=document.createElement('div');el.className='load '+cls;
+ el.innerHTML=`<div class="rt"><b>${a}</b><div class="track"><i>✈</i></div><b>${b}</b></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ host.appendChild(el);host.scrollTop=host.scrollHeight;const li=el.querySelectorAll('li');let i=0;
+ const t=setInterval(()=>{if(i<li.length)li[i++].className='y';else{clearInterval(t);el.remove();res()}},ms)})}
+// seats
+const seatPrice=(r,li)=>flexi(li)?0:r<=3?600:(r===9||r===10)?450:0;
+function takenSet(li){const l=M.legs[li],s=rng(hash('seat'+l.from+l.to+li)),t=new Set();for(let r=1;r<=12;r++)for(const c of 'ABCDEF')if(s()<.4)t.add(r+c);return t}
+function together(li){const t=takenSet(li),n=fliers().length,sel=M.seats[li];for(const k in sel)delete sel[k];
+ const rows=[4,5,6,7,8,11,12,1,2,3,9,10];let pick=null;
+ for(const r of rows){if(pick)break;if(n<=3){for(const h of ['ABC','DEF'])for(let i=0;i+n<=3&&!pick;i++){const ids=[...h.slice(i,i+n)].map(c=>r+c);if(ids.every(x=>!t.has(x)))pick=ids}}
+  else{const free=[...'ABCDEF'].map(c=>r+c).filter(x=>!t.has(x));if(free.length>=n)pick=free.slice(0,n)}}
+ if(!pick)return false;pick.forEach((id,k)=>sel[k]={id,price:seatPrice(parseInt(id),li)});return true}
+function seatMap(host,li,onChange){const t=takenSet(li),sel=M.seats[li],ppl=fliers();let act=Math.max(0,ppl.findIndex((_,k)=>!sel[k]));
+ const nm=k=>ppl[k]?ppl[k].n.split(' ')[0]:'Person '+(k+1);
+ const draw=()=>{const used=Object.entries(sel),fx=flexi(li);
+  let h=ppl.length>1?`<div class="chips">${ppl.map((p,k)=>`<button class="chip ${act===k?'on':''}" data-w="${k}">${nm(k)}${sel[k]?' · '+sel[k].id:''}</button>`).join('')}</div>`:'';
+  h+=`<p class="hint" style="margin-top:10px">Tap a seat for <b>${nm(act)}</b>. A and F are by the window. C and D are by the aisle.</p>`;
+  h+=`<div class="legend">${fx?'<span><i class="f"></i>Free with your fare</span>':'<span><i class="f"></i>Free</span><span><i class="x"></i>More legroom ₹450</span><span><i class="p"></i>Front rows ₹600</span>'}<span><i class="t"></i>Taken</span></div>`;
+  h+='<div class="smap"><div class="srow"><span class="rn"></span>'+[...'ABC'].map(c=>`<span class="rn cl">${c}</span>`).join('')+'<span class="gap"></span>'+[...'DEF'].map(c=>`<span class="rn cl">${c}</span>`).join('')+'</div>';
+  for(let r=1;r<=12;r++){h+=`<div class="srow"><span class="rn">${r}</span>`;[...'ABCDEF'].forEach((c,ci)=>{if(ci===3)h+='<span class="gap"></span>';const id=r+c,p=seatPrice(r,li),mine=sel[act]&&sel[act].id===id,oth=!mine&&used.some(([,x])=>x.id===id);
+   const k=t.has(id)?'t':mine?'me':oth?'oth':p===0?'f':p===450?'x':'p';
+   h+=`<button class="st ${k}" data-s="${id}" ${t.has(id)?'disabled aria-label="Seat '+id+' taken"':'aria-label="Seat '+id+(p?' '+inr(p):' free')+'"'}>${t.has(id)?'×':id}</button>`});h+='</div>'}
+  h+='</div>'+(ppl.length>1?'<button class="btn2" data-tg>🤝 Seat us together (free seats)</button>':'');
+  host.innerHTML=h;
+  host.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{act=+b.dataset.w;draw()});
+  host.querySelectorAll('.st:not(:disabled)').forEach(b=>b.onclick=()=>{const id=b.dataset.s;for(const [k,x] of Object.entries(sel))if(x.id===id)delete sel[k];
+   sel[act]={id,price:seatPrice(parseInt(id),li)};log('seat',id);const nx=ppl.findIndex((_,k)=>!sel[k]);if(nx>=0)act=nx;draw();onChange()});
+  const tg=host.querySelector('[data-tg]');if(tg)tg.onclick=()=>{log('together');if(!together(li))tg.textContent='No free seats together. Pick one by one.';else{draw();onChange()}}};
+ draw()}
+// people sheets
+function personSheet(p,onSave,scanned){p=p||{n:'',age:'',r:''};let rel=p.r,stu=!!p.student;
+ const s=sheet(scanned?'Check what I read':p.n?'Edit traveller':'Add traveller',b=>{b.innerHTML=`${scanned?'<div class="note ok">Read from the ID. Fix anything that looks wrong.</div>':''}
+  <label class="lbl" for="pn">Full name, as on the ID</label><input class="in" id="pn" value="${p.n}" autocomplete="off">
+  <label class="lbl" for="pa">Age</label><input class="in" id="pa" inputmode="numeric" value="${p.age}">
+  <span class="lbl">Who is this?</span><div class="chips" id="pr">${['You','Papa','Mummy','Wife','Husband','Son','Daughter','Friend','Other'].map(r=>`<button class="chip ${rel===r?'on':''}">${r}</button>`).join('')}</div>
+  <button class="pp ${stu?'on':''}" id="pst" style="margin-top:8px"><span class="ck">${stu?'✓':''}</span><span class="tx"><b>Student</b><small>Gets the student fare. Carry the student ID.</small></span></button>`;
+  b.querySelectorAll('#pr .chip').forEach(x=>x.onclick=()=>{rel=x.textContent;b.querySelectorAll('#pr .chip').forEach(y=>y.classList.toggle('on',y===x))});
+  const st=b.querySelector('#pst');st.onclick=()=>{stu=!stu;st.classList.toggle('on',stu);st.querySelector('.ck').textContent=stu?'✓':''}},`<button class="cta" id="ps">Save</button>`);
+ s.querySelector('#ps').onclick=()=>{const n=s.querySelector('#pn').value.trim(),age=parseInt(s.querySelector('#pa').value,10);
+  if(n.length<2){s.querySelector('#pn').focus();return}if(!(age>=0&&age<=110)){s.querySelector('#pa').focus();return}
+  Object.assign(p,{n,age,r:rel||'Other',student:stu});log('person',n);closeSheet();onSave(p)}}
+function scanSheet(onSave){sheet('Scan an ID',b=>{b.innerHTML=`<p class="hint">Aadhaar, PAN or passport. The photo stays on your phone. I only read the name and date of birth.</p><div class="row2"><button class="btn2" data-sc>📷 Take photo</button><button class="btn2" data-sc>🖼 From gallery</button></div>`;
+ b.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{b.innerHTML='<div class="load"><div class="rt"><div class="track"><i>●</i></div></div><ol><li>Reading the ID…</li></ol></div>';setTimeout(()=>{closeSheet();personSheet({n:'Asha Verma',age:34,r:'Friend'},onSave,true)},1300)})})}
+function phoneSheet(onSave){const s=sheet('Where should the ticket go?',b=>{b.innerHTML=`<label class="lbl" for="ph">WhatsApp number</label><input class="in" id="ph" inputmode="tel" value="${M.phone}">`},`<button class="cta" id="phs">Save</button>`);
+ s.querySelector('#phs').onclick=()=>{const v=s.querySelector('#ph').value.trim();if(v.replace(/\D/g,'').length<10){s.querySelector('#ph').focus();return}M.phone=v;closeSheet();onSave()}}
+function gstSheet(onSave){const s=sheet('Booking for work?',b=>{b.innerHTML=`<p class="hint">Add your company GST number to claim the tax back. Skip this for personal trips.</p><label class="lbl" for="g1">GST number</label><input class="in" id="g1" value="${M.gst?M.gst.no:''}" autocomplete="off"><label class="lbl" for="g2">Company name</label><input class="in" id="g2" value="${M.gst?M.gst.name:''}">`},`<button class="cta" id="gs">Save</button>`);
+ s.querySelector('#gs').onclick=()=>{const no=s.querySelector('#g1').value.trim(),name=s.querySelector('#g2').value.trim();if(no.length!==15){s.querySelector('#g1').focus();return}M.gst={no,name};closeSheet();onSave()}}
+// settings (theme, bigger text) + tester tools, kept out of the user's way
+(function(){const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+ let th=ls('kaju-theme')||'dark',sz=+(ls('kaju-size')||(ls('kaju-lg')==='1'?1:0)),fo=ls('kaju-font')||'noto';
+ window.LANG=()=>ls('kaju-lang')||'en';
+ window.applySettings=()=>{const h=document.documentElement;h.dataset.theme=th;h.dataset.size=sz;h.dataset.font=fo;
+  document.querySelectorAll('[data-act=theme]').forEach(b=>{b.textContent=th==='dark'?'☀':'☾';b.setAttribute('aria-label',th==='dark'?'Light mode':'Dark mode')});
+  };
+ applySettings();
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='theme'){th=th==='dark'?'light':'dark';ls('kaju-theme',th);applySettings()}
+  else if(a==='size')textSheet()
+  else if(a==='more')testerMenu()});
+ const FONTS=[['noto','Clear','Noto Sans'],['atkinson','Extra readable','Atkinson Hyperlegible'],['nunito','Soft and round','Nunito']];
+ const LANGS=[['en','English','Kaju replies in English'],['hinglish','Hinglish','Hindi words in English letters'],['hi','हिन्दी','देवनागरी में जवाब']];
+ window.textSheet=()=>sheet('Text and language',b=>{const draw=()=>{b.innerHTML=`<span class="lbl">Text size</span><div class="segs">${['Normal','Large','Extra large'].map((t,i)=>`<button data-sz="${i}" class="${sz===i?'on':''}" aria-pressed="${sz===i}" style="font-size:${[1,1.19,1.38][i]}rem">${t}</button>`).join('')}</div>
+  <span class="lbl">Letters</span>${FONTS.map(([k,n,f])=>`<button class="fpick${fo===k?' on':''}" data-fo="${k}" aria-pressed="${fo===k}" style="font-family:'${f}',sans-serif"><b>${n}</b><small>Aa Bb 123</small></button>`).join('')}
+  ${typeof RULES==='function'?`<span class="lbl">Kaju talks in</span><div class="segs">${LANGS.map(([k,n,s])=>`<button data-lg="${k}" class="${LANG()===k?'on':''}" aria-pressed="${LANG()===k}" title="${s}">${n}</button>`).join('')}</div>`:''}
+  <p class="prev">${({hi:'नमस्ते! आपकी गोवा की फ़्लाइट शनिवार सुबह 7:40 बजे है।',hinglish:'Namaste! Aapki Goa flight Saturday subah 7:40 baje hai.'})[LANG()]||'Namaste! Your flight to Goa leaves at 7:40 am on Saturday.'}</p>`;
+  b.querySelectorAll('[data-sz]').forEach(x=>x.onclick=()=>{sz=+x.dataset.sz;ls('kaju-size',sz);applySettings();draw()});
+  b.querySelectorAll('[data-fo]').forEach(x=>x.onclick=()=>{fo=x.dataset.fo;ls('kaju-font',fo);applySettings();draw()});
+  b.querySelectorAll('[data-lg]').forEach(x=>x.onclick=()=>{ls('kaju-lang',x.dataset.lg);log('lang',x.dataset.lg);draw()})};draw()},'<button class="cta" onclick="closeSheet()" style="margin-top:12px">Done</button>')})();
+function testerMenu(){const s=sheet('Tester tools',b=>{b.innerHTML=`<p class="hint">Only for testing. Real users won't see this.</p><span class="lbl">At payment, what should happen?</span>${MODES.map((m,i)=>choiceHTML(i,m,'','',MODE===i)).join('')}
+ <span class="lbl">Feedback for Yogin</span><textarea id="fbt" placeholder="What was confusing, slow or missing?"></textarea><button class="btn2" id="fbc" style="margin-top:8px">Copy feedback + my taps</button>`;
+ b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{MODE=+x.dataset.c;log('test',MODES[MODE]);b.querySelectorAll('[data-c]').forEach(y=>y.classList.toggle('on',y===x))});
+ b.querySelector('#fbc').onclick=()=>{const ta=b.querySelector('#fbt');const txt='FEEDBACK: '+ta.value+'\n\nSESSION ('+document.title+'):\n'+LOG.map(l=>l.t+' '+l.e+' '+JSON.stringify(l.d===undefined?'':l.d)).join('\n');log('feedback',ta.value);ta.value=txt;ta.select();try{navigator.clipboard.writeText(txt)}catch(e){}b.querySelector('#fbc').textContent='Copied. Paste it to Yogin.'}},`<button class="cta" id="rst">Start over</button>`);
+ s.querySelector('#rst').onclick=()=>{closeSheet();startApp()}}
+
+</script>
+<script>
+// C · Conversation. Kaju starts open, then asks one thing at a time. Each question is an A2UI v1.0 surface.
+const STAT=$('#kst');
+const status=(i,t)=>{STAT.textContent=(i?`Step ${i} of 5 · `:'')+t};
+const scrollEnd=()=>{chat.scrollTop=chat.scrollHeight};
+function mid(el){el.classList.add('mid');chat.appendChild(el);setTimeout(()=>chat.scrollTo({top:Math.max(0,el.offsetTop-90),behavior:'smooth'}),30);return el}
+function card(){const e=document.createElement('div');e.className='card';return mid(e)}
+async function say(t,d=450){const e=await kaju(t,d);e.classList.add('mid');scrollEnd();return e}
+function ask(list){return new Promise(res=>{const w=document.createElement('div');w.className='opts mid';
+ list.forEach(([l,v,sec])=>{const b=document.createElement('button');b.className='opt'+(sec?' sec':'');b.textContent=l;b.onclick=()=>{w.remove();log('tap',l);msg('u',l).classList.add('mid');res(v)};w.appendChild(b)});chat.appendChild(w);scrollEnd()})}
+function done(el,text,redo){el.className='sum mid';el.innerHTML=`<span>✓ ${text}</span>${redo?'<button class="link">Change</button>':''}`;
+ if(redo)el.querySelector('button').onclick=()=>{log('change',text);let n=el.nextSibling;while(n){const x=n.nextSibling;if(n.classList&&n.classList.contains('mid'))n.remove();n=x}el.remove();redo()}}
+const names=list=>{const f=list.map(p=>p.n.split(' ')[0]);return f.length>1?f.slice(0,-1).join(', ')+' and '+f.at(-1):f[0]||''};
+
+async function pickFlight(li){const leg=M.legs[li],data=M.fl[li]||(M.fl[li]=genFlights(leg.from,leg.to,leg.date));status(2,'Choose a flight');
+ await say(li?`Now your flight back on ${fmt(leg.date)}.`:`Here are the 3 best flights. Prices are ${pax()>1?(pax()===2?'for both of you':'for all '+pax()+' of you'):'final'}, with taxes.`);
+ const el=card();let sel=M.sel[li]||null,when=S.when||'',all=!!when;
+ const draw=()=>{const list=(all?data.all.filter(f=>!when||part(f.dep)[1]===when):data.top).filter(f=>!S.nonstop||!f.stop);
+  const lo=list.length&&list.reduce((x,y)=>y.price<x.price?y:x),sh=list.length&&list.reduce((x,y)=>y.dur<x.dur?y:x),why=f=>!when?f.why:f===lo?'Lowest price':f===sh?'Shortest flight':f.why==="Kaju's pick"?f.why:'';
+  let h=`<div class="cap">${cname(leg.from)} → ${cname(leg.to)} · ${fmt(leg.date)}</div>`;
+  if(all)h+=`<div class="chips" style="margin-bottom:10px">${['','Early morning','Morning','Afternoon','Evening','Night'].map(w=>`<button class="chip ${when===w?'on':''}" data-w="${w}">${w||'Any time'}</button>`).join('')}</div>`;
+  h+=list.map(f=>flHTML(f,li,sel&&sel.id===f.id,why(f))).join('')||`<p class="hint">No ${(when||'').toLowerCase()} ${S.nonstop?'non-stop ':''}flight that day. <button class="link" data-any>Show all ${data.all.length} flights</button></p>`;
+  if(!all)h+=`<button class="link" data-all>See all ${data.all.length} flights</button>`;
+  h+=`<button class="cta" ${sel?'':'disabled'}>${sel?'Choose this flight':'Tap a flight above'}</button>`;el.innerHTML=h;
+  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{when=b.dataset.w;draw()});
+  el.querySelectorAll('.fl').forEach(b=>b.onclick=()=>{sel=data.all[+b.dataset.i];log('pick_flight',sel.no);draw();el.querySelector('.cta').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  const an=el.querySelector('[data-any]');if(an)an.onclick=()=>{when='';S.nonstop=false;log('show_any');draw()};
+  const a=el.querySelector('[data-all]');if(a)a.onclick=()=>{all=true;log('see_all');draw()};
+  el.querySelector('.cta').onclick=()=>{M.sel[li]=sel;done(el,`${sel.al} · ${t12(sel.dep)} · ${fmt(leg.date)}`,()=>pickFlight(li));fareAsk(li)}};
+ draw()}
+
+async function fareAsk(li){const f=M.sel[li];await say('Could your plans change?');const el=card();el.innerHTML=fareChoices(f,li);
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{M.ft[li]=b.dataset.c;log('fare',M.ft[li]);
+  done(el,M.ft[li]==='flexi'?'Flexible fare':'Cheaper fare',()=>fareAsk(li));li+1<M.legs.length?pickFlight(li+1):people()})}
+
+async function people(){status(3,'Who is flying');
+ if(!M.people.length)M.people=preset();
+ await say(pax()>1?`Who's flying? I've ticked the people you usually travel with.`:`Is it just you flying?`);
+ const el=card();
+ const draw=()=>{const n=M.people.length,adult=M.people.some(p=>p.age>=12);
+  let h=PEOPLE.map((p,i)=>`<button class="pp ${M.people.includes(p)?'on':''}" data-p="${i}" aria-pressed="${M.people.includes(p)}"><span class="ck">${M.people.includes(p)?'✓':''}</span><span class="tx"><b>${p.n}</b><small>${p.r}${p.r==='You'?'':' · '+p.age+' years'}${fareName(p)?' · gets '+fareName(p):''}</small></span></button>`).join('');
+  h+=`<div class="row2"><button class="btn2" data-scan>📷 Scan an ID</button><button class="btn2" data-new>＋ Type details</button></div>`;
+  h+=`<p class="hint" style="margin-top:14px">${M.phone?`Ticket goes to WhatsApp <b>${esc(M.phone)}</b>.`:'Add your WhatsApp number for the ticket.'} <button class="link" data-ph>${M.phone?'Change':'Add number'}</button></p>`;
+  h+=`<p class="hint">${M.gst?'GST added: '+M.gst.no:'Booking for work?'} <button class="link" data-gst>${M.gst?'Change':'Add GST'}</button></p>`;
+  h+=`<button class="cta" ${n&&adult?'':'disabled'}>${!n?'Tick who is flying':!adult?'Add at least one adult':`Continue with ${n} ${n>1?'people':'person'}`}</button>`;el.innerHTML=h;
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PEOPLE[+b.dataset.p],k=M.people.indexOf(p);k>=0?M.people.splice(k,1):M.people.push(p);draw()});
+  const add=p=>{PEOPLE.push(p);M.people.push(p);draw()};
+  el.querySelector('[data-scan]').onclick=()=>scanSheet(add);el.querySelector('[data-new]').onclick=()=>personSheet(null,add);
+  el.querySelector('[data-ph]').onclick=()=>phoneSheet(draw);el.querySelector('[data-gst]').onclick=()=>gstSheet(draw);
+  el.querySelector('.cta').onclick=async()=>{const keep=M.people;M.people=[];const before=legsTotal();M.people=keep;
+   const changedCount=M.people.length!==pax();S.adults=M.people.filter(p=>p.age>=12).length;S.kids=M.people.filter(p=>p.age>=2&&p.age<12).length;S.infants=M.people.filter(p=>p.age<2).length;renderCard();
+   log('people',M.people.map(p=>p.n));done(el,names(M.people),()=>people());
+   const after=legsTotal(),dp=M.people.filter(fareName);
+   if(changedCount)await say(`Now ${pax()} people, so the new total is ${inr(after)} (was ${inr(before)}).`);
+   else if(dp.length)await say(`${names(dp)} ${dp.length>1?'get':'gets'} a cheaper fare, so you save ${inr(before-after)}. Carry ${dp.some(p=>p.age>=60)?'age proof like Aadhaar':'a student ID'} to the airport.`);
+   seatStep(0)}};
+ draw()}
+
+async function seatStep(li){status(4,'Seat, bag and food');const leg=M.legs[li],n=fliers().length;
+ await say(M.legs.length>1?`Seats for ${cname(leg.from)} → ${cname(leg.to)}?`:'Where would you like to sit?');const el=card();
+ el.innerHTML=choiceHTML('any','Any free seat',`The airline gives seats at check-in.${n>1?' You may not sit together.':''}`,'₹0')+choiceHTML('pick','Choose seats',flexi(li)?'Free with your flexible fare.':'Window, aisle or together. Most seats are free.','');
+ const next=()=>li+1<M.legs.length?seatStep(li+1):bagStep();
+ el.querySelector('[data-c=any]').onclick=()=>{M.seatMode[li]='any';for(const k in M.seats[li])delete M.seats[li][k];log('seat_any');done(el,`${leg.from} → ${leg.to}: any free seat`,()=>seatStep(li));next()};
+ el.querySelector('[data-c=pick]').onclick=()=>{M.seatMode[li]='pick';el.innerHTML='<div class="sm"></div><button class="cta"></button>';const c=el.querySelector('.cta');
+  const up=()=>{const s=Object.values(M.seats[li]),add=s.reduce((a,x)=>a+x.price,0);c.disabled=!s.length;c.textContent=!s.length?'Tap a seat':s.length<n?`Done (${s.length} of ${n}) · ${add?'+'+inr(add):'free'}`:`Done · ${add?'+'+inr(add):'free'}`};
+  seatMap(el.querySelector('.sm'),li,up);up();
+  c.onclick=()=>{done(el,`${leg.from} → ${leg.to}: seats ${Object.values(M.seats[li]).map(x=>x.id).join(', ')}`,()=>seatStep(li));next()}}}
+
+async function bagStep(){let v;
+ if(noBag()){await say('This fare has no check-in bag, only a 7 kg cabin bag. Carrying a suitcase?');v=await ask([[`Yes, add 15 kg each · ${inr(1950)}`,1],['No, cabin bag only',0,1]])}
+ else{await say('Each person can take a 15 kg check-in bag and a 7 kg cabin bag. Is that enough?');v=await ask([['Yes, that is enough',0],[`Add 10 kg each · ${inr(3600)}`,1,1]])}
+ M.bag=v;mealStep()}
+
+async function mealStep(){let v;
+ if(M.ft.every(x=>x==='flexi')){await say('Food is free with your flexible fare. Veg or non-veg?');v=await ask([['Veg','veg'],['Non-veg','nv'],['No meal','none',1]])}
+ else{await say('Would you like food on the flight?');v=await ask([['No, thanks','none'],[`Veg · ${inr(350)} each`,'veg',1],[`Non-veg · ${inr(400)} each`,'nv',1]])}
+ M.meal=v;confirmPay()}
+
+async function confirmPay(){status(5,'Check and pay');await say('Please check once. Nothing else will be added.');const el=card();
+ const draw=()=>{const rise=MODE===1&&!M.riseDone;let h='';
+  h+=rise?`<div class="note warn"><b>The airline raised the price by ${inr(240)} each trip</b> after you chose. This change is the airline's, not ours.<div class="opts" style="margin-top:10px"><button class="opt" data-ok>OK, continue</button><button class="opt sec" data-back>Choose another flight</button></div></div>`
+   :'<div class="note ok">✓ I checked the price with the airline just now.</div>';
+  h+=`<div style="margin-top:12px">${tripSummary()}</div><div class="pbox">${priceRows()}</div>`;
+  h+=`<span class="lbl">Pay with</span>${upiHTML()}<button class="cta pay" ${rise?'disabled':''}>Pay ${inr(grand())} with ${PAYN[M.method]}</button>`;el.innerHTML=h;
+  el.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{M.method=b.dataset.pm;draw()});
+  const ok=el.querySelector('[data-ok]');if(ok)ok.onclick=()=>{M.rise=240;M.riseDone=1;log('accept_rise');draw()};
+  const bk=el.querySelector('[data-back]');if(bk)bk.onclick=()=>{log('rise_back');M.riseDone=1;chat.querySelectorAll('.mid').forEach(x=>x.remove());M.sel=[];pickFlight(0)};
+  el.querySelector('.cta.pay').onclick=()=>pay(el)};
+ draw()}
+
+async function pay(el){const t=grand(),app=PAYN[M.method];log('pay',M.method);if(el){done(el,`Paying ${inr(t)} with ${app}`)}status(5,'Paying');
+ await routeLoader(chat,M.legs[0].from,M.legs[0].to,MODE===2?[`Opening ${app}`,`Approve ${inr(t)} in ${app}`]:[`Opening ${app}`,`Approve ${inr(t)} in ${app}`,'Payment received',`Booking with ${M.sel[0].al}`],750,'mid');
+ if(MODE===2)return payFail();if(MODE===3)return noTicket(t);booked()}
+function payFail(){status(5,'Payment failed');const el=card();el.innerHTML=`<div class="note bad"><b>The payment did not go through.</b> No money was taken. Your price is still held.</div><div class="row2"><button class="btn2" data-r>Try again</button><button class="btn2" data-o>Pay another way</button></div>`;
+ el.querySelector('[data-r]').onclick=()=>{MODE=0;el.remove();pay()};
+ el.querySelector('[data-o]').onclick=()=>{MODE=0;el.remove();chat.querySelectorAll('.sum.mid').forEach(x=>{if(/^✓ Paying/.test(x.textContent))x.remove()});confirmPay()}}
+function noTicket(t){status(5,'Something went wrong');const el=card();el.innerHTML=`<div class="note bad"><b>Your ${inr(t)} reached us, but the airline did not issue the ticket.</b> Your money is safe.</div>
+ <div class="pbox"><div class="pr"><span>Payment</span><span>Received ✓</span></div><div class="pr"><span>Ticket</span><span>Not issued yet</span></div><div class="pr"><span>If I can't book in 30 min</span><span>Full refund</span></div><div class="pr"><span>Refund reaches you</span><span>In 3 working days</span></div></div><button class="cta">Try booking again</button>`;
+ el.querySelector('.cta').onclick=async()=>{MODE=0;el.remove();await routeLoader(chat,M.legs[0].from,M.legs[0].to,[`Booking with ${M.sel[0].al}`,'Ticket issued'],800,'mid');booked()}}
+async function booked(){status(0,'Trip booked');log('booked',pnrOf());const el=document.createElement('div');el.style.cssText='display:flex;flex-direction:column;gap:12px';el.innerHTML=bookedHTML();mid(el);
+ await say(`Done, ${uname()}! Have a good trip. It's saved in your Tasks too.`,700)}
+
+
+</script>
+<script>
+// C · the trip part. Kaju (Claude when available, else a local rule agent) answers each turn with
+// {say, set, a2ui}: words, the slots it understood, and ONE A2UI v1.0 surface built from the Kaju catalog.
+// The page renders that surface with its own components; taps come back as A2UI events.
+const CAT='kaju:flight/v1';
+const payApp=()=>window.KAJU_LIVE?(window.KAJU_PROFILE?.apps?.pay?.[0]||null):'GPay';
+let AI=null,AIMODE='local',HIST=[],ASK={who:false,trip:false,goa:false},SURF=0,INTENT=false;
+function renderCard(){} // C has no form card
+const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:null;
+const fromIso=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const d=sod(new Date(+m[1],m[2]-1,+m[3]));return inRange(d)?d:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setStat=()=>status(0,'Here to help');
+
+// ---------- A2UI: build + render ----------
+const surface=(components,dataModel)=>({version:'1.0',createSurface:{surfaceId:'s'+(++SURF),catalogId:CAT,components,dataModel:dataModel||{}}});
+const KNOWN={Column:1,Row:1,Text:1,Button:1,CityPicker:1,DatePicker:1,PeoplePicker:1,TripSummary:1,OrderCard:1};
+function valid(m){try{const c=m.createSurface.components;return m.version==='1.0'&&Array.isArray(c)&&c.length<40&&c.some(x=>x.id==='root')&&c.every(x=>KNOWN[x.component])}catch(e){return false}}
+function renderSurface(m){
+ const cs={};m.createSurface.components.forEach(c=>cs[c.id]=c);const dm=m.createSurface.dataModel||{};
+ const val=v=>v&&typeof v==='object'&&v['@path']?v['@path'].split('/').filter(Boolean).reduce((o,k)=>o?.[k],dm):v;
+ const host=document.createElement('div');host.className='card surf';host.dataset.surface=m.createSurface.surfaceId;
+ const fire=(ev,label)=>{const ctx={};for(const k in ev.context||{})ctx[k]=val(ev.context[k]);act({name:ev.name,userMessage:label??ev.userMessage,context:ctx},host)};
+ const build=(id,depth=0)=>{const c=cs[id];if(!c||depth>8)return document.createTextNode('');let el;
+  switch(c.component){
+   case 'Column':el=document.createElement('div');el.className='col';(c.children||[]).forEach(k=>el.appendChild(build(k,depth+1)));break;
+   case 'Row':el=document.createElement('div');el.className='opts';(c.children||[]).forEach(k=>el.appendChild(build(k,depth+1)));break;
+   case 'Text':el=document.createElement('p');el.className=c.variant==='hint'?'hint':'stx';el.textContent=val(c.text);break;
+   case 'Button':{el=document.createElement('button');el.className=c.variant==='primary'?'cta':'opt'+(c.variant==='secondary'?' sec':'');
+    el.textContent=c.child&&cs[c.child]?val(cs[c.child].text):val(c.label);const ev=c.action?.event;if(ev)el.onclick=()=>fire(ev,el.textContent);break}
+   case 'CityPicker':{el=document.createElement('div');el.className='cities';const near=addD(TODAY,7);
+    (c.cities||[]).filter(x=>byCode(x)&&x!==S.from).slice(0,6).forEach(code=>{const lo=Math.min(...genFlights(S.from||HOME,code,near).all.map(f=>f.price));
+     const b=document.createElement('button');b.className='city2';b.innerHTML=`<b>${esc(cname(code))}</b><small>${esc(byCode(code)[2])} airport${c.showPrices?' · from '+inr(lo)+' each':''}</small>`;
+     b.onclick=()=>fire({name:'set',context:{to:code}},cname(code));el.appendChild(b)});
+    const o=document.createElement('button');o.className='city2 other';o.innerHTML='<b>Other city</b><small>Search</small>';
+    o.onclick=()=>{pickCity('to',true);AFTER=()=>{if(S.to){userSays(cname(S.to));finish(host,cname(S.to));step(praise())}}};el.appendChild(o);break}
+   case 'DatePicker':{el=document.createElement('div');el.className='opts';const key=c.target==='ret'?'ret':'going';
+    (c.dates||[]).map(fromIso).filter(Boolean).filter(d=>key!=='ret'||!S.going||d>=S.going).slice(0,4).forEach(d=>{const b=document.createElement('button');b.className='opt';b.textContent=(+d===+addD(TODAY,1)?'Tomorrow, ':'')+fmt(d);b.onclick=()=>fire({name:'set',context:{[key]:iso(d)}},b.textContent);el.appendChild(b)});
+    const o=document.createElement('button');o.className='opt sec';o.textContent='📅 Pick a date';
+    o.onclick=()=>{calendar(key);AFTER=()=>{const d=S[key];if(d){userSays(fmt(d));finish(host,fmt(d));step()}}};el.appendChild(o);break}
+   case 'PeoplePicker':{el=document.createElement('div');el.className='opts';
+    [['Just me',1],['2 of us',2],['3 of us',3],['4 of us',4]].forEach(([l,n])=>{const b=document.createElement('button');b.className='opt';b.textContent=l;b.onclick=()=>fire({name:'set',context:{adults:n,kids:0,infants:0}},l);el.appendChild(b)});
+    const o=document.createElement('button');o.className='opt sec';o.textContent='With children or babies';
+    o.onclick=()=>{pickWho();AFTER=()=>{ASK.who=true;userSays(whoText());finish(host,whoText());step()}};el.appendChild(o);break}
+   case 'TripSummary':{el=document.createElement('div');el.innerHTML=`<div class="tsum"><div data-edit="to"><b>${esc(cname(S.from))} → ${esc(cname(S.to))}</b><small>${esc(byCode(S.from)?.[0]||'')} → ${esc(byCode(S.to)?.[0]||'')}</small></div>
+     <div data-edit="going"><b>${esc(fmt(S.going))}${S.trip==='return'?' – '+esc(fmt(S.ret)):''}</b><small>${S.trip==='return'?'Return trip':'One way'}</small></div><div data-edit="who"><b>${esc(whoText())}</b><small>${S.when||S.nonstop?esc([S.when,S.nonstop&&'non-stop'].filter(Boolean).join(', ')+' first'):'Who is going'}</small></div></div>`;
+    el.querySelectorAll('[data-edit]').forEach(r=>{r.setAttribute('role','button');r.tabIndex=0;r.insertAdjacentHTML('beforeend','<span class="chg">Change</span>');r.onclick=()=>fire({name:'edit',context:{what:r.dataset.edit}},'Change '+({to:'the city',going:'the date',who:'who is going'})[r.dataset.edit])});break}
+   case 'OrderCard':{el=document.createElement('div');const items=(Array.isArray(c.items)?c.items:[]).slice(0,12).map(i=>({n:String(i.name||'').slice(0,60),q:Math.max(1,Math.min(20,+i.qty||1)),p:Math.max(0,Math.round(+i.price||0))}));
+    const fee=Math.max(0,Math.round(+c.fee||0)),total=items.reduce((t,i)=>t+i.q*i.p,0)+fee;
+    el.innerHTML=`<div class="ocard"><div class="ohead"><b></b><small></small></div>${items.map(i=>`<div class="pr"><span>${esc(i.n)}${i.q>1?' × '+i.q:''}</span><span>${inr(i.q*i.p)}</span></div>`).join('')}${fee?`<div class="pr"><span>${esc(String(c.feeLabel||T('Delivery fee','Delivery charge','डिलीवरी शुल्क')).slice(0,30))}</span><span>${inr(fee)}</span></div>`:''}<div class="pr tot"><span>${T('Total','Total','कुल')}</span><span>${inr(total)}</span></div><p class="hint"></p>${!total?'':payApp()?`<button class="cta">${T(`Confirm · Pay ${inr(total)} with ${esc(payApp())}`,`Confirm karein · ${inr(total)} ${esc(payApp())} se`,`पक्का करें · ${inr(total)} ${esc(payApp())} से`)}</button>`:`<button class="cta" data-conn>${T('Connect a payment app to pay','Pay karne ke liye payment app jodiye','भुगतान के लिए पेमेंट ऐप जोड़िए')}</button>`}</div>`;
+    el.querySelector('.ohead b').textContent=String(c.title||'Your order').slice(0,60);el.querySelector('.ohead small').textContent=String(c.from||'').slice(0,60);el.querySelector('.hint').textContent=c.eta?String(c.eta).slice(0,60):'';
+    if(total)el.querySelector('.cta').onclick=()=>!payApp()?window.kajuConnect?.('pay'):fire({name:'order',context:{title:String(c.title||'Order').slice(0,60),total,eta:String(c.eta||'').slice(0,60)}},'Confirm order');break}
+   default:el=document.createTextNode('')}
+  return el};
+ host.appendChild(build('root'));
+ if(!window.KAJU_LIVE){const d=document.createElement('details');d.className='a2';d.innerHTML='<summary>A2UI</summary><pre></pre>';d.querySelector('pre').textContent=JSON.stringify(m,null,1);host.appendChild(d);}
+ chat.appendChild(host);setTimeout(()=>chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'}),30);return host}
+let AFTER=null;
+// pickers in core.js call changed() when done
+function changed(){if(AFTER){const f=AFTER;AFTER=null;f()}}
+function afterCity(){if(S.from&&S.to&&S.from===S.to){S.to=null;kaju('From and to are the same city. Where are you flying to?');return}changed()}
+function finish(host){if(host&&host.isConnected)host.remove()} // the user's reply bubble replaces the answered question
+function userSays(t){HIST.push({role:'user',content:t});msg('u',t)}
+function kajuSays(t,d){HIST.push({role:'assistant',content:t});return kaju(t,d)}
+
+// ---------- the local agent: which question comes next ----------
+const PRAISE=['Excellent choice!','{c}, lovely!','Great pick, {c} it is!'];
+const praise=()=>S.to?PRAISE[hash(S.to)%PRAISE.length].replace('{c}',cname(S.to))+(intl(S.to)?' This is an international flight, so everyone needs a passport valid for 6 months.':''):'';
+function nextTurn(p=''){p=p?p+' ':'';const btn=(id,label,ev,variant)=>[{id,component:'Button',child:id+'t',variant,action:{event:ev}},{id:id+'t',component:'Text',text:label}];
+ if(!INTENT&&!S.to)return{say:T(`Namaste ${uname()}! What would you like to do?`,`Namaste ${uname()}! Aaj kya karna hai?`,`नमस्ते ${uname()}! आज आपके लिए क्या करूँ?`),ui:surface([{id:'root',component:'Row',children:['f','o','g','c']},
+  ...btn('f',T('✈️ Book a flight','✈️ Flight book karo','✈️ फ़्लाइट बुक करें'),{name:'reply',userMessage:'Book a flight'}),...btn('o',T('🍲 Order food','🍲 Khana mangao','🍲 खाना मँगाएँ'),{name:'reply',userMessage:'Order food'},'secondary'),
+  ...btn('g',T('🛒 Groceries','🛒 Ration','🛒 राशन'),{name:'reply',userMessage:'Groceries'},'secondary'),...btn('c',T('🚕 Book a cab','🚕 Cab bulao','🚕 कैब बुलाएँ'),{name:'reply',userMessage:'Book a cab'},'secondary')])};
+ if(!S.to)return{say:p+'Where would you like to fly? Here are your usual places, or tell me any city.',ui:surface([{id:'root',component:'CityPicker',cities:RECENT.map(x=>x[1])}])};
+ if(S.to==='GOI'&&!ASK.goa)return{say:p+'Goa has two airports. Which one is closer to where you are staying?',ui:surface([{id:'root',component:'Column',children:['cp','h']},{id:'cp',component:'CityPicker',cities:['GOI','GOX'],showPrices:true},{id:'h',component:'Text',variant:'hint',text:'Dabolim is near Panjim and South Goa. Mopa is in North Goa, about 40 km from Dabolim.'}])};
+ if(!S.going){let sat=addD(TODAY,1);while(sat.getDay()!==6)sat=addD(sat,1);
+  return{say:p+`When do you want to go to ${cname(S.to)}?`,ui:surface([{id:'root',component:'DatePicker',target:'going',dates:[iso(addD(TODAY,1)),iso(sat),iso(addD(sat,7))]}])}}
+ if(!ASK.who)return{say:p+'Who is going?',ui:surface([{id:'root',component:'PeoplePicker'}])};
+ if(!ASK.trip)return{say:p+`Coming back from ${cname(S.to)} too?`,ui:surface([{id:'root',component:'Row',children:['o','r']},
+  ...btn('o','No, one way',{name:'set',context:{trip:'one'}}),...btn('r','Yes, return trip',{name:'set',context:{trip:'return'}})])};
+ if(S.trip==='return'&&!S.ret)return{say:p+'When are you coming back?',ui:surface([{id:'root',component:'DatePicker',target:'ret',dates:[2,4,7].map(k=>iso(addD(S.going,k)))}])};
+ return{say:p+'All set. Shall I find flights?',ui:surface([{id:'root',component:'Column',children:['sum','row']},{id:'sum',component:'TripSummary'},{id:'row',component:'Row',children:['go','ch']},
+  ...btn('go','Find flights',{name:'find'},'primary'),...btn('ch','Change something',{name:'reply',userMessage:'I want to change something'},'secondary')])}}
+
+// apply slots from either agent; only known values get through
+const toCode=v=>{if(!v)return null;if(byCode(v))return v;const q=String(v).toLowerCase().trim();const c=CITIES.find(c=>c[1].toLowerCase()===q||c[3].includes(q));return c?c[0]:null};
+const fixDate=s=>{const d=fromIso(s);if(d)return iso(d);const m=/^(\d{4})(-\d\d-\d\d)$/.exec(s||'');return m&&fromIso((+m[1]+1)+m[2])?(+m[1]+1)+m[2]:s};
+function applySet(x){if(!x||typeof x!=='object')return [];x={...x,to:toCode(x.to)||x.to,from:toCode(x.from)||x.from,going:fixDate(x.going),ret:fixDate(x.ret)};const ch=[];const put=(k,v)=>{if(v!==undefined&&v!==null&&(v instanceof Date&&S[k] instanceof Date?+v!==+S[k]:S[k]!==v)){S[k]=v;ch.push(k)}};
+ if(byCode(x.to)){put('to',x.to);if(x.to==='GOX'||x.airportChosen)ASK.goa=true}if(byCode(x.from)){put('from',x.from);S.fromGuess=false}
+ if(x.going){const d=fromIso(x.going);if(d)put('going',d)}
+ if(x.trip==='one'||x.trip==='return'){put('trip',x.trip);ASK.trip=true;if(x.trip==='one')S.ret=null}
+ if(x.ret){const d=fromIso(x.ret);if(d&&(!S.going||d>=S.going)){put('ret',d);S.trip='return';ASK.trip=true}}
+ const n=k=>Number.isInteger(x[k])&&x[k]>=0&&x[k]<=9;
+ if(n('adults')&&x.adults>=1){const a=x.adults,k=n('kids')?x.kids:0,i=n('infants')?x.infants:0;if(a+k<=9&&i<=a){put('adults',a);S.kids=k;S.infants=i;ASK.who=true}}
+ if(Array.isArray(x.names))S.names=x.names.filter(v=>['You','Papa','Mummy','Daughter'].includes(v));
+ if(Array.isArray(x.names))S.names.filter(r=>r!=='You').forEach(r=>{const a=x.ages?.[r],p=PEOPLE.find(q=>q.r===r);if(!p)PEOPLE.push({n:r,r,age:(a||(r==='Daughter'?19:r==='Papa'?65:60))});else if(Number.isInteger(a)&&a>=1&&a<=120)p.age=a});
+ if(['Early morning','Morning','Afternoon','Evening','Night'].includes(x.when))put('when',x.when);
+ if(x.nonstop===true)put('nonstop',true);
+ if(x.to||x.from||x.going)INTENT=true;
+ if(S.from&&S.from===S.to){S.to=null}
+ return ch}
+
+function localTurn(text){const t=text.toLowerCase(),r=understand(text);const set={};
+ if(r.to&&!r.to.noair)set.to=r.to.code;if(r.from&&!r.from.noair)set.from=r.from.code;
+ if(r.going?.date)set.going=iso(r.going.date);if(r.ret?.date)set.ret=iso(r.ret.date);if(r.trip)set.trip=r.trip;
+ if(r.who){set.adults=r.who.adults;set.kids=r.who.kids;set.infants=r.who.infants;if(r.who.names)set.names=r.who.names}
+ if(r.addMe){set.adults=S.adults+1;set.names=['You',...(S.names||[]).filter(x=>x!=='You')]}
+ if(r.when)set.when=r.when;if(r.nonstop)set.nonstop=true;
+ if(r.intent||/flight|fly|ticket/.test(t))INTENT=true;
+ if(r.to?.noair){const n=NOAIR[r.to.noair];return{say:`There's no airport in ${r.to.noair[0].toUpperCase()+r.to.noair.slice(1)}. The nearest is ${n[0]}, ${n[2]}. Shall I use that?`,set:{},ui:surface([{id:'root',component:'CityPicker',cities:[n[1]]}])}}
+ if(/\b(food|snack|grocer|cab|taxi|khana|order)\b/.test(t)&&!r.to)return{say:window.KAJU_LIVE?"My AI brain is offline right now, so I can only book flights. Please try again in a minute.":"In this test I can only book flights. Want to plan a trip?",set:{},ui:surface([{id:'root',component:'Row',children:['y']},{id:'y',component:'Button',child:'yt',action:{event:{name:'reply',userMessage:'Book a flight'}}},{id:'yt',component:'Text',text:'✈️ Yes, book a flight'}])};
+ if(!r.to&&!S.to&&/\b(somewhere|anywhere|holiday|vacation|trip|ghoom\w*|ghum\w*|chutti|ideas?|suggest|explore|weekend|bahar|getaway)\b/.test(t)){INTENT=true;
+  return{say:`Lovely! A few ideas from ${cname(HOME)},`+' with the lowest fare next week:',set,ui:surface([{id:'root',component:'CityPicker',cities:['GOI','JAI','DEL','BOM','BLR','IXC'],showPrices:true}])}}
+ if(r.going?.vague){return{say:'Which day works?',set,ui:surface([{id:'root',component:'DatePicker',target:'going',dates:r.going.vague.map(iso)}])}}
+ if(r.going?.bad){S.going=null;return{say:'That date has passed or does not exist. Please pick a day.',set,ui:surface([{id:'root',component:'DatePicker',target:'going',dates:[iso(addD(TODAY,1)),iso(addD(TODAY,2))]}])}}
+ if(r.who&&r.who.adults+r.who.kids>9)return{say:'I can book up to 9 people at once. Shall we start with 9?',set:{},ui:null};
+ const faq=FAQ.find(([re])=>re.test(t));if(faq&&!Object.keys(set).length)return{say:faq===FAQ[0]&&M&&M.fl?.[0]&&M.sel?.[0]?`With the cheaper fare you get back ${inr(Math.max(0,base(M.sel[0],0,'saver')-3500))} of ${inr(base(M.sel[0],0,'saver'))} each if you cancel. With the flexible fare you get back ${inr(base(M.sel[0],0,'flexi')-1500)} each.`:faq[1],set,ui:null,again:true};
+ if(!S.to&&INTENT&&!Object.keys(set).length&&/^[a-z ]{3,30}$/.test(t.trim()))return{say:`I couldn't find an airport for "${text.trim()}". Tap Other city to search, or tell me the nearest big city.`,set,ui:null,again:true};
+ if(!Object.keys(set).length&&!INTENT)return{say:"Sorry, I didn't get that. I can book flights for you.",set,ui:null,again:true};
+ if(Object.keys(set).length)INTENT=true;
+ return{say:null,set,ui:null}}
+
+const FAQ=[
+ [/\b(cancel|refund|paisa wapas|wapas)\b/,'It depends on the fare. With the cheaper fare, little or nothing comes back if you cancel. With the flexible fare, most of your money comes back in 5 to 7 days. I show exactly how much on each fare before you pay.'],
+ [/\b(safe|secure|fraud|bharosa|money cut|paise kat)\b/,'Yes, it is safe. You pay in your own UPI app, and nothing is taken until you approve there. If money is taken and no ticket comes, you get a full refund in 3 working days.'],
+ [/\b(bag|luggage|saman|samaan|suitcase|kg)\b/,'Most fares include a 15 kg check-in bag and a 7 kg cabin bag for each person. I will tell you if a flight has no check-in bag.'],
+ [/\b(senior|discount|concession|student|army|defence)\b/,'Seniors over 60 and students get a cheaper fare. I add it by myself when you choose the people. Just carry age proof or a student ID.'],
+ [/\b(hidden|extra charge|convenience fee)\b/,'No hidden charges. The price I show is for everyone, with taxes. If anything changes, I will tell you first.']];
+// ---------- Claude as Kaju ----------
+const T=(e,g,h)=>({hinglish:g,hi:h}[window.LANG?.()]||e);
+const LANGRULE=()=>({hi:'Always reply in simple, everyday Hindi in Devanagari script, even if the user types English (keep city, airline and app names, numbers and prices as they are; button labels in Hindi too),',hinglish:'Always reply in simple Hinglish: everyday Hindi written in English letters, mixed with common English words like flight, ticket, order (button labels in Hinglish too),'}[LANG()]||'Always reply in simple English, even if the user types Hindi or Hinglish,');
+const RULES=()=>`You are Kaju, a warm voice assistant for Indians over 40 who can help with anything: flights, food, groceries, cabs, bills and medicines. Only start a flight booking when the user clearly asks to fly or travel. Stay on the task in progress: after a cab, food or bill question, short answers like "haan", "book karo" or "ghar se" belong to that task, never a flight. Every reply must move the task forward; never just repeat the user's words. For a greeting, small talk or a question that is not a task ("hello", "how are you", a joke), set intent "chat", set nothing, a2ui null, and reply warmly in one short line, then offer help, e.g. "I'm doing well, thank you! I can help you with anything: flights, food, groceries, cabs or bills. What do you need?". ${LANGRULE()} short: one or two sentences, max 30 words. Ask ONE thing at a time in this order: destination, going date, who is going, one way or return, return date. Never ask what you already know. Today is ${iso(TODAY)}. Next 14 days: ${Array.from({length:14},(_,i)=>{const d=addD(TODAY,i);return d.toLocaleDateString('en-GB',{weekday:'short'})+' '+iso(d)}).join(', ')} (use these for words like tomorrow, next Friday). "adults" counts only grown-ups including the user ("me, husband and 2 kids" = adults 2, kids 2). When the user books for parents or family, set "names" to exactly who flies (leave out "You" if the user isn't flying, e.g. "for my parents" means names ["Papa","Mummy"], adults 2), and put any ages they mention in "ages". Map time words to "when": evening/evng/shaam -> "Evening", subah/morning -> "Morning", raat/night -> "Night", dopahar/afternoon -> "Afternoon". The user is ${uname()}. Home city: ${cname(HOME)} (${HOME}). Saved people: ${PEOPLE0.map(p=>`${p.n.split(' ')[0]} (${p.r}, ${p.age}${p.student?', student':''})`).join(', ')}.
+Cities you can book (IATA): ${CITIES.map(c=>c[0]+' '+c[1]).join(', ')}. Places without airport (use the nearest): ${Object.entries(NOAIR).map(([k,v])=>k+' -> '+v[1]).join(', ')}. International flights need a passport for everyone.
+${window.KAJU_LIVE?LIVE_RULES():'If the user wants food/groceries/cab, say you can only do flights in this test.'} If they are vague ("somewhere", "holiday"), suggest 4-6 cities with a CityPicker (showPrices true). If they give a past or impossible date, ask again with a DatePicker. Max 9 people, one baby per adult. Never invent prices or flights. Goa has two airports: GOI Dabolim (Panjim, South Goa) and GOX Mopa (North Goa); if the user only says Goa, set to GOI and the app will ask which one.
+If the user asks a question, answer it briefly from these facts and then repeat your pending question: ${FAQ.map(f=>f[1]).join(' ')}
+Return ONLY JSON: {"say":string,"set":{"to"?:IATA,"from"?:IATA,"going"?:"YYYY-MM-DD","ret"?:"YYYY-MM-DD","trip"?:"one"|"return","adults"?:int,"kids"?:int,"infants"?:int,"names"?:["You"|"Papa"|"Mummy"|"Daughter"],"ages"?:{"Papa"?:int,"Mummy"?:int,"Daughter"?:int},"when"?:"Early morning"|"Morning"|"Afternoon"|"Evening"|"Night","nonstop"?:bool},"intent":"flight"|"other"|"chat"|"unclear","a2ui":null|A2UI}
+A2UI is a v1.0 message {"version":"1.0","createSurface":{"surfaceId":"x","catalogId":"${CAT}","components":[...flat list, one with id "root"...],"dataModel":{}}}. Catalog components (use only these):
+- {"id","component":"Column","children":[ids]} / {"id","component":"Row","children":[ids]}
+- {"id","component":"Text","text":string,"variant"?:"hint"}
+- {"id","component":"Button","child":textId,"variant"?:"primary"|"secondary","action":{"event":{"name":"reply","userMessage":string}}}   (tapping sends userMessage as the user's reply)
+- {"id","component":"CityPicker","cities":[IATA...],"showPrices"?:bool}
+- {"id","component":"DatePicker","target":"going"|"ret","dates":["YYYY-MM-DD", up to 4]}
+- {"id","component":"PeoplePicker"}
+- {"id","component":"TripSummary"}  (shows the filled trip)${window.KAJU_LIVE?ORDER_DOC:''}
+Set a2ui to the ONE surface for your question, or null when the next question is the standard one (the app then shows its default surface).`;
+async function claudeTurn(text){const state={from:S.from,to:S.to,going:iso(S.going),trip:ASK.trip?S.trip:null,ret:iso(S.ret),who:ASK.who?{adults:S.adults,kids:S.kids,infants:S.infants}:null,when:S.when,nonstop:S.nonstop,...(M&&M.sel?.[0]?{refundIfCancelled:{cheaperFare:inr(Math.max(0,base(M.sel[0],0,'saver')-3500))+' back of '+inr(base(M.sel[0],0,'saver'))+' each',flexibleFare:inr(base(M.sel[0],0,'flexi')-1500)+' back each'}}:{})};
+ const input=`${RULES()}\n\nCurrent trip state: ${JSON.stringify(state)}${state.refundIfCancelled?' (for refund questions quote refundIfCancelled exactly)':''}\nConversation so far:\n${HIST.slice(-10).map(h=>h.role+': '+h.content).join('\n')}\n\nUser just said: ${JSON.stringify(text)}${LANG()!=='en'?'\nLANGUAGE, most important: '+LANGRULE()+' This applies to "say" and to every title and label you write.':''}\nReturn the JSON now.`;
+ const v=await Promise.race([AI.json(input,{modelTier:'default',cache:false}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),25000))]);if(!v||typeof v!=='object')throw new Error('bad json');return v}
+
+// ---------- turn loop ----------
+async function step(prefix='',sayOverride=null,uiOverride=null){const n=nextTurn(prefix);const say=sayOverride||n.say;
+ const ui=uiOverride&&valid(uiOverride)?uiOverride:n.ui;const known=nextKey();
+ if(sayOverride&&uiOverride===null&&known==='find'&&!/flight/i.test(sayOverride)){/* keep Claude's words, add summary */}
+ await kajuSays(say);renderSurface(ui);status(1,'Trip details')}
+const nextKey=()=>!S.to?'to':!S.going?'going':!ASK.who?'who':!ASK.trip?'trip':S.trip==='return'&&!S.ret?'ret':'find';
+const stepName=()=>({to:'Where to',going:'When',who:'Who is going',trip:'One way or return',ret:'Coming back',find:'Ready to search'})[nextKey()];
+function closeOpen(){chat.querySelectorAll('.card.surf').forEach(h=>{if(h.isConnected&&!h.querySelector('.ocard'))h.remove()})}
+let thinking=false,AIFAIL=false;
+const say0=v=>typeof v.say==='string'?v.say.slice(0,300):'';
+async function send(text){text=(text||'').trim();if(!text||thinking)return;thinking=true;closeOpen();userSays(text);const searched=!!M;
+ try{let say=null,ui=null,ch=[];
+  if(AI){const dots=document.createElement('div');dots.className='m k dots';dots.innerHTML='<span></span><span></span><span></span>';chat.appendChild(dots);
+   let local=false;try{const v=await claudeTurn(text).catch(e=>{log('ai_retry',e.message);return claudeTurn(text)});if(v.intent!=='flight'&&v.intent!=='other'&&(INTENT||S.to)&&M){dots.remove();await kajuSays(say0(v)||T('Your flight choices are still here.','Aapki flight wahi hai.','आपकी फ़्लाइट वहीं है।'));return}
+   if(v.intent!=='flight'&&v.intent!=='other'&&!INTENT&&!S.to){dots.remove();await kajuSays(say0(v)||T('I can help you with anything: flights, food, groceries, cabs or bills. What do you need?','Main aapki har kaam mein madad kar sakta hoon: flight, khana, grocery, cab ya bill. Bataiye kya chahiye?','मैं हर काम में मदद कर सकता हूँ: फ़्लाइट, खाना, राशन, कैब या बिल। बताइए क्या चाहिए?'));renderSurface(nextTurn().ui);return}
+   const nt=v.set&&toCode(v.set.to)||v.set?.to;if(S.to&&byCode(nt)&&nt!==S.to&&(ASK.who||S.going)){dots.remove();const old=cname(S.to),nw=cname(nt);
+    await kajuSays(T(`You are booking ${old}. Start a new trip to ${nw}, or change this one?`,`Abhi ${old} ki booking chal rahi hai. ${nw} ki nayi trip banaun, ya isi ko badlun?`,`अभी ${old} की बुकिंग चल रही है। ${nw} की नई यात्रा बनाऊँ, या इसी को बदलूँ?`));
+    const b=(id,l,ev,vr)=>[{id,component:'Button',child:id+'t',variant:vr,action:{event:ev}},{id:id+'t',component:'Text',text:l}];
+    renderSurface(surface([{id:'root',component:'Row',children:['n','c']},...b('n',T(`New trip to ${nw}`,`${nw} ki nayi trip`,`${nw} की नई यात्रा`),{name:'newtrip',userMessage:`New trip to ${nw}`,context:{to:nt}}),...b('c',T(`Change to ${nw}`,`Isi ko ${nw} karo`,`इसी को ${nw} करें`),{name:'set',userMessage:`Change to ${nw}`,context:{to:nt}},'secondary')]));return}
+   ch=applySet(v.set);if(v.intent==='flight')INTENT=true;say=typeof v.say==='string'?v.say.slice(0,300):null;ui=v.a2ui||null;
+    if(v.intent==='other'){dots.remove();await kajuSays(say||'In this test I can only book flights.');if(window.KAJU_LIVE){setStat();if(ui&&valid(ui)&&/OrderCard|Button|Picker/.test(JSON.stringify(ui)))renderSurface(ui)}else if(!S.to)renderSurface(nextTurn().ui);return}}
+   catch(e){log('ai_fail',e.code||e.message);local=true;if(!window.KAJU_LIVE){AI=null;AIMODE='local';setStat()}}
+   dots.remove();if(local)AIFAIL=true}
+  if(!AI||AIFAIL){AIFAIL=false;const r=localTurn(text);ch=applySet(r.set);if(r.ui){await kajuSays(r.say);renderSurface(r.ui);return}if(r.again){await kajuSays(r.say);if(!M)renderSurface(nextTurn().ui);return}}
+  if(searched&&M&&ch.length&&nextKey()==='find'){const what=[ch.includes('going')&&'date to '+fmt(S.going),ch.includes('adults')&&whoText().toLowerCase(),ch.includes('to')&&'city to '+cname(S.to)].filter(Boolean);
+   await kajuSays(`Changed ${what.join(', ')||'that'}. Your other choices stay. Searching again.`);return doSearch()}
+  await step(ch.includes('to')?praise():'',say,ui)}
+ catch(e){log('turn_fail',String(e));chat.querySelectorAll('.dots').forEach(d=>d.remove());await kajuSays("Sorry, I got stuck there. Let's continue.");renderSurface(nextTurn().ui)}
+ finally{thinking=false}}
+async function act(ev,host){log('a2ui_event',ev);
+ if(ev.name==='reply'){finish(host);return send(ev.userMessage)}
+ if(ev.name==='newtrip'){finish(host);userSays(ev.userMessage);fresh();M=null;ASK={who:false,trip:false,goa:false};applySet(ev.context);INTENT=true;return step(praise())}
+ if(ev.name==='find'){finish(host);userSays('Find flights');return doSearch()}
+ if(ev.name==='order'){finish(host);userSays('Confirm order');const o=ev.context;await routeLoader(chat,'','',[`Opening ${payApp()}`,`Approve ${inr(o.total)} in ${payApp()}`,'Payment received','Order placed'],600);
+  const d=document.createElement('div');d.className='sum';d.innerHTML='<span></span>';d.querySelector('span').textContent=`✓ ${o.title} · ${inr(o.total)} paid${o.eta?' · '+o.eta:''}`;chat.appendChild(d);
+  HIST.push({role:'assistant',content:`[order placed: ${o.title}, ${inr(o.total)}]`});return kajuSays(`Done! ${inr(o.total)} paid for ${o.title}.${o.eta?' '+o.eta+'.':''} Anything else?`)}
+ if(ev.name==='edit'){finish(host);userSays(ev.userMessage);const w=ev.context.what;if(w==='to'){S.to=null;ASK.goa=false}if(w==='going'){S.going=null;S.ret=null;if(S.trip==='return')ASK.trip=false}if(w==='who')ASK.who=false;return step()}
+ if(ev.name==='set'){userSays(ev.userMessage);finish(host,ev.userMessage);const c=ev.context||{};if(c.to==='GOI'&&S.to==='GOI')ASK.goa=true;const ch=applySet(c);if('adults' in c)ASK.who=true;INTENT=true;
+  if(M&&nextKey()==='find'){await kajuSays(`Changed. Searching again.`);return doSearch()}
+  return step(ch.includes('to')?praise():'')}}
+
+async function doSearch(){if(nextKey()!=='find')return step();chat.querySelectorAll('.mid').forEach(e=>e.remove());closeOpen();newTrip();status(2,'Finding flights');
+ const l=M.legs[0];await routeLoader(chat,l.from,l.to,['Asking IndiGo, Air India, Akasa and SpiceJet',`Comparing ${30+hash(l.from+l.to)%30} flights`,'Choosing the best 3 for you'],550,'mid');
+ pickFlight(0)}
+
+function startApp(){chat.innerHTML='';fresh();closeSheet();M=null;PEOPLE=PEOPLE0.map(p=>({...p}));HIST=[];ASK={who:false,trip:false,goa:false};INTENT=false;SURF=0;setStat();
+ if(!window.KAJU_LIVE){const s=document.createElement('div');s.className='sum';s.innerHTML='<span>✓ Snacks from Zepto · arriving in 8 min</span>';chat.appendChild(s)}
+ const n=nextTurn();kajuSays(n.say,300).then(()=>renderSurface(n.ui))}
+
+$('#form').onsubmit=e=>{e.preventDefault();const v=$('#inp').value;$('#inp').value='';send(v)};
+if(!window.KAJU_LIVE)startApp();
+if(window.KAJU_LIVE){AI={json:async input=>{const r=await fetch('/api/kaju',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:input}]})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);log('llm_ms',j.ms);return j.json}};AIMODE='claude';setStat()}
+else (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const s=await window.claude.use('sample');if(s&&typeof s.json==='function'){AI=s;AIMODE='claude';setStat()}}}catch(e){}})();
+
+// ---------- voice: speak to Kaju, Kaju speaks back, tapping the mic stops Kaju mid-sentence ----------
+(()=>{if(window.KAJU_LIVE)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#mic'),inp=$('#inp');let talk=false,rec=null;
+ const speak=t=>{if(!talk||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\p{P}\s₹]/gu,''));u.lang='en-IN';u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>/en-IN|hi-IN/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)};
+ const k0=kaju;kaju=(t,d)=>k0(t,d).then(e=>{speak(t);return e});
+ if(!SR)return;mic.hidden=false;
+ mic.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();if(rec){rec.stop();return}
+  talk=true;rec=new SR();rec.lang='en-IN';rec.interimResults=true;let final='';mic.classList.add('on');inp.placeholder='Listening…';
+  rec.onresult=e=>{final='';let live='';for(const r of e.results)(r.isFinal?final+=r[0].transcript:live+=r[0].transcript);inp.value=final+live};
+  rec.onerror=e=>{log('mic_error',e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed')kaju('The microphone is blocked here. Please type instead.')};
+  rec.onend=()=>{mic.classList.remove('on');inp.placeholder='Type or say anything';rec=null;const v=(final||inp.value).trim();inp.value='';if(v){log('voice',v);send(v)}};
+  rec.start()}})();
+
+</script>
+<script>
+// Live build: mocked onboarding, then ElevenLabs voice (Scribe in, Flash out).
+(()=>{const app=$('#app'),mic=$('#mic'),inp=$('#inp');let rec=null;
+
+ // ---------- onboarding (all mocked): sign in, name, city, then connect apps one category at a time ----------
+ const CATS=[
+  ['pay','How do you usually pay?','I use this for bills, recharges and every order. I always ask before paying.',[['Google Pay','#4285F4','G'],['PhonePe','#5F259F','Pe'],['Paytm','#00BAF2','P'],['BHIM UPI','#F47920','B'],['Debit / credit card','#635BFF','💳']]],
+  ['food','Where do you order food from?','Tell me "order dinner" and I will use these.',[['Swiggy','#FC8019','S'],['Zomato','#E23744','Z'],['magicpin','#E1306C','m']]],
+  ['grocery','And groceries?','Milk, atta, sabzi, I will reorder from here.',[['Blinkit','#F8CB46','b'],['Swiggy Instamart','#FC8019','I'],['BigBasket','#84C225','bb'],['Zepto','#5A189A','Z']]],
+  ['cab','Which cab apps do you use?','For the airport, station or anywhere in town.',[['Uber','#000000','U'],['Ola','#1C1C1C','O'],['Rapido','#F9C933','R']]],
+  ['meds','Medicines?','For refills of your regular medicines.',[['Tata 1mg','#FF6F61','1'],['PharmEasy','#10847E','P'],['Apollo 24|7','#0A6EB4','A']]]];
+ const TOTAL=3+CATS.length;let P={name:'',city:'LKO',login:'',apps:{}};
+ const screen=(n,html,bind)=>{let g=$('.gate');if(!g){g=document.createElement('div');g.className='gate';app.appendChild(g)}
+  g.innerHTML=(n?`<div class="prog" aria-label="Step ${n} of ${TOTAL}"><i style="width:${n/TOTAL*100}%"></i></div><button class="link back" aria-label="Back">‹ Back</button>`:'')+html;g.scrollTop=0;
+  const bk=g.querySelector('.back');if(bk)bk.onclick=()=>steps[n-1]();bind(g)};
+ const steps=[welcome,nameStep,cityStep,...CATS.map((c,i)=>()=>catStep(i)),finish];
+ function welcome(){screen(0,`<span class="kbig" role="img" aria-label="Kaju"></span><h1>Namaste! I'm Kaju.</h1><p>Tell me what you need, by voice or text. I book flights, order food and groceries, call cabs and pay bills for you.</p>
+  <div class="col" style="margin-top:auto"><button class="sso g"><span class="gl">G</span>Continue with Google</button><button class="sso" data-m="phone">📱 Continue with mobile number</button><button class="sso" data-m="email">✉️ Continue with email</button><p class="hint" style="text-align:center">Demo: nothing is really signed in.</p></div>`,g=>{
+  g.querySelector('.g').onclick=google;g.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>otp(b.dataset.m))})}
+ function google(){screen(0,`<div class="gsheet"><div class="gl big">G</div><h2>Choose an account</h2><p>to continue to Kaju</p>
+  <button class="acct" data-n="Rakesh Sharma" data-e="rakesh.sharma@gmail.com"><span class="av">R</span><div><b>Rakesh Sharma</b><small>rakesh.sharma@gmail.com</small></div></button>
+  <button class="acct" data-n="" data-e=""><span class="av">+</span><div><b>Use another account</b></div></button></div><button class="link" data-x>‹ Back</button>`,g=>{
+  g.querySelector('[data-x]').onclick=welcome;
+  g.querySelectorAll('.acct').forEach(b=>b.onclick=()=>{if(!b.dataset.e)return otp('email');
+   screen(0,`<div class="gsheet"><div class="gl big">G</div><h2>Kaju wants to access your Google Account</h2><p>${esc(b.dataset.e)}</p><ul class="perm"><li>See your name and profile picture</li><li>See your email address</li></ul><p class="hint">Demo only. No real Google sign-in happens.</p></div><div class="row2"><button class="btn2" data-no>Cancel</button><button class="cta" data-ok>Allow</button></div>`,g2=>{
+    g2.querySelector('[data-no]').onclick=welcome;g2.querySelector('[data-ok]').onclick=()=>{P.name=b.dataset.n;P.login=b.dataset.e;log('signin','google');nameStep()}})})})}
+ function otp(m){const ph=m==='phone';screen(0,`<h1>${ph?'Your mobile number':'Your email'}</h1><p>I'll send a one-time code.</p><input id="who" ${ph?'inputmode="tel" autocomplete="tel" value="+91 98390 12345"':'type="email" autocomplete="email" value="rakesh.sharma@gmail.com"'} aria-label="${ph?'Mobile number':'Email'}"><button class="cta">Send code</button><button class="link" data-x>‹ Back</button>`,g=>{
+  g.querySelector('[data-x]').onclick=welcome;g.querySelector('.cta').onclick=()=>{const v=g.querySelector('#who').value.trim();if(!v)return;
+   screen(0,`<h1>Enter the code</h1><p>Sent to ${esc(v)}.${ph?' I read it from your SMS.':''}</p><input class="otp" inputmode="numeric" value="4 8 2 1" aria-label="Code"><p class="hint" data-sent hidden>New code sent.</p><button class="cta">Verify</button><button class="link" data-x>${ph?'Change number':'Change email'}</button><button class="link" data-re></button>`,g2=>{g2.querySelector('[data-x]').onclick=()=>otp(m);
+    const re=g2.querySelector('[data-re]');let t,iv;const tick=()=>{if(!re.isConnected)return clearInterval(iv);re.disabled=t>0;re.textContent=t>0?`Send code again (${t}s)`:'Send code again';t--};
+    const start=()=>{clearInterval(iv);t=30;tick();iv=setInterval(tick,1000)};start();re.onclick=()=>{g2.querySelector('[data-sent]').hidden=false;start()};g2.querySelector('.cta').onclick=()=>{P.login=v;if(ph)P.phone=v;log('signin',m);nameStep()}})}})}
+ function nameStep(){screen(1,`<h1>What should I call you?</h1><p>Just your first name is fine.</p><input id="nm" autocomplete="given-name" aria-label="Your name" placeholder="Your name"><p class="err" hidden>Please type your name.</p><button class="cta">Continue</button>`,g=>{
+  const i=g.querySelector('#nm'),er=g.querySelector('.err');i.value=P.name;i.onfocus=()=>i.select();const go=()=>{const v=i.value.trim().replace(/\s+/g,' ').slice(0,40);if(!v){er.hidden=false;i.focus();return}P.name=v;cityStep()};
+  g.querySelector('.cta').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};i.focus()})}
+ function cityStep(){const first=P.name.split(' ')[0];const dom=CITIES.filter(c=>!c[5]);
+  screen(2,`<h1>Nice to meet you, <span id="fn"></span>! Which city do you live in?</h1><p>Flights start from here, and orders come to your home.</p><div class="cities"></div><input id="cq" placeholder="Search another city" aria-label="Search city"><div class="opts" id="cr"></div>`,g=>{
+   g.querySelector('#fn').textContent=first;const pick=c=>{P.city=c;steps[3]()};
+   const grid=g.querySelector('.cities');['LKO','DEL','BOM','BLR','HYD','MAA','CCU','PNQ'].forEach(c=>{const b=document.createElement('button');b.className='city2'+(P.city===c?' sel':'');b.innerHTML=`<b>${cname(c)}</b>`;b.onclick=()=>pick(c);grid.appendChild(b)});
+   const q=g.querySelector('#cq'),r=g.querySelector('#cr');q.oninput=()=>{const t=q.value.toLowerCase().trim();r.innerHTML='';if(t.length<2)return;
+    dom.filter(c=>c[1].toLowerCase().includes(t)||c[3].some(a=>a.includes(t))).slice(0,6).forEach(c=>{const b=document.createElement('button');b.className='opt';b.textContent=c[1];b.onclick=()=>pick(c[0]);r.appendChild(b)})}})}
+ function catStep(i){const [k,q,sub,list]=CATS[i];const on=new Set(P.apps[k]||[]);
+  screen(3+i,`<h1>${q}</h1><p>${sub}</p><div class="apps">${list.map(([n,col,l])=>`<button class="app${on.has(n)?' on':''}" data-n="${n}"><span class="logo" style="background:${col}">${l}</span><div><b>${n}</b></div><span class="tg">${on.has(n)?'Connected ✓':'Connect'}</span></button>`).join('')}</div><button class="cta">${on.size?'Continue':'Skip for now'}</button>`,g=>{
+   const cta=g.querySelector('.cta');
+   g.querySelectorAll('.app').forEach(b=>b.onclick=()=>{const n=b.dataset.n,tg=b.querySelector('.tg');
+    if(on.has(n)){on.delete(n);b.classList.remove('on');tg.textContent='Connect';cta.textContent=on.size?'Continue':'Skip for now';return}
+    const go=()=>{b.disabled=true;tg.textContent='Connecting…';setTimeout(()=>{on.add(n);b.disabled=false;b.classList.add('on');tg.textContent='Connected ✓';cta.textContent='Continue';log('connect',n)},700)};
+    if(k!=='pay')return go();
+    const s=sheet(`Connect ${n}?`,bd=>{bd.innerHTML=`<p>Kaju will always show you the amount and ask before every payment. It can never pay without your ${n} PIN or approval.</p>`},`<div class="row2"><button class="btn2" data-no>Not now</button><button class="cta" data-ok>Connect ${n}</button></div>`);
+    s.querySelector('[data-no]').onclick=closeSheet;s.querySelector('[data-ok]').onclick=()=>{closeSheet();go()}});
+   cta.onclick=()=>{P.apps[k]=list.map(x=>x[0]).filter(n=>on.has(n));EDIT==='one'?saveEdit():steps[4+i]()}})}
+ function finish(){const first=P.name.split(' ')[0],rows=CATS.map(([k,,,])=>[k,P.apps[k]||[]]);const lab={pay:'Pay',food:'Food',grocery:'Groceries',cab:'Cabs',meds:'Medicines'};
+  screen(TOTAL,`<span class="kbig"></span><h1>All set, <span id="fn"></span>!</h1><p>Flights and trains are built in. Here is what I can use for you:</p><div class="pbox">${rows.map(([k,a])=>`<div class="pr"><span>${lab[k]}</span><span>${a.length?esc(a.join(', ')):'<i>Not connected</i>'}</span></div>`).join('')}</div><p class="hint">You can change these any time from the ⋯ menu.</p><button class="cta">Start talking to Kaju</button>`,g=>{
+   g.querySelector('#fn').textContent=first;g.querySelector('.cta').onclick=()=>{if(EDIT)return saveEdit();try{localStorage.setItem('kaju-live-profile',JSON.stringify(P))}catch(e){}apply(P);g.remove();startApp()}})}
+ let EDIT=null;
+ function saveEdit(){try{localStorage.setItem('kaju-live-profile',JSON.stringify(P))}catch(e){}apply(P);$('.gate')?.remove();EDIT=null;const pa=P.apps.pay?.[0];if(pa)document.querySelectorAll('[data-conn]').forEach(b=>{b.removeAttribute('data-conn');b.textContent=`Confirm · Pay with ${pa}`});const n=Object.values(P.apps).flat();kajuSays(n.length?`Done. Connected: ${n.join(', ')}.`:'Okay, nothing connected for now.')}
+ function editApps(k){P=JSON.parse(JSON.stringify(window.KAJU_PROFILE));P.apps=P.apps||{};closeSheet();const i=k?CATS.findIndex(c=>c[0]===k):0;EDIT=k?'one':'all';catStep(i<0?0:i)}
+ window.kajuConnect=editApps;
+ function apply(p){window.KAJU_PROFILE=p;HOME=p.city||'LKO';PEOPLE0.splice(1);PEOPLE0[0].n=p.name} // only the signed-in person; others are added in the booking
+ if(window.KAJU_PROFILE){apply(window.KAJU_PROFILE);startApp()}else welcome();
+ const tm=testerMenu;testerMenu=()=>{tm();const r=$('#rst');if(!r)return;const b=document.createElement('button');b.className='btn2';b.style.marginTop='8px';b.textContent='Sign out and redo setup';
+  b.onclick=()=>{try{localStorage.removeItem('kaju-live-profile')}catch(e){}closeSheet();$('#chat').innerHTML='';window.KAJU_PROFILE=null;P={name:'',city:'LKO',login:'',apps:{}};welcome()};r.after(b);const a=document.createElement('button');a.className='btn2';a.style.marginTop='8px';a.textContent='My apps (connect or remove)';a.onclick=()=>editApps();r.after(a)};
+
+ // ---------- voice (Yogin's 19 Dec flow): "Talk to Kaju" opens a full-screen voice chat; Kaju speaks (ElevenLabs Flash),
+ // then listens hands-free and sends when you stop talking (Scribe). The same chat log is used, so the voice chat stays in the main chat.
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return;
+ const L=(e,g,h)=>({hinglish:g,hi:h}[LANG()]||e),form=$('#form'),chatEl=$('#chat');
+ const ICON={mic:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  wave:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>',
+  kb:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 16h6"/></svg>',
+  x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+ const ST={listening:()=>L('Kaju is listening','Kaju sun raha hai','काजू सुन रहा है'),thinking:()=>L('Kaju is thinking','Kaju soch raha hai','काजू सोच रहा है'),
+  speaking:()=>L('Kaju is speaking','Kaju bol raha hai','काजू बोल रहा है'),idle:()=>L('Tap the mic to talk','Bolne ke liye mic dabaiye','बोलने के लिए माइक दबाइए')};
+ let opened=false,blocked=false,vm=false,vstate='',pend=0,gen=0,vstream=null,actx=null,t0=0,q=Promise.resolve();const player=new Audio();
+ const vhead=document.createElement('div');vhead.className='vhead';vhead.innerHTML='<b class="wm">kaju.</b><span class="vk" role="img" aria-label="Kaju"></span>';chatEl.before(vhead);
+ const vbar=document.createElement('div');vbar.className='vbar';
+ vbar.innerHTML=`<div class="vside"><button class="vb vkb" aria-label="Type instead">${ICON.kb}</button><span>${L("Type","Likhein","लिखें")}</span></div><div class="vmid"><button class="vmic" aria-label="Talk">${ICON.mic}</button><span class="vst" aria-live="polite"></span></div><div class="vside vxs"><button class="vb vx" aria-label="End voice chat">${ICON.x}</button><span>${L("End","Band karein","बंद करें")}</span></div>`;
+ form.after(vbar);const vmic=vbar.querySelector('.vmic'),vst=vbar.querySelector('.vst');
+ const setV=s=>{vstate=s;app.dataset.v=s;vst.textContent=ST[s]()};
+ const stopAudio=()=>{gen++;player.pause()};
+ const play=(t,g)=>new Promise(async res=>{if(!vm||g!==gen)return res();
+  try{const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t.replace(/[^\p{L}\p{M}\p{N}\p{P}\s₹]/gu,''),lang:LANG()})});
+   if(!r.ok)throw new Error(r.status);const u=URL.createObjectURL(await r.blob());if(!vm||g!==gen)return res();
+   player.onended=player.onerror=player.onpause=()=>res();player.src=u;setV('speaking');await player.play()}catch(e){log('tts_fail',String(e));res()}});
+ const next=()=>{if(!pend&&vm&&!rec&&!thinking&&!blocked)listen()};
+ const speak=t=>{if(!vm||!t)return;if(rec){rec._cancel=true;rec.stop()}pend++;const g=gen;q=q.then(()=>play(t,g)).then(()=>{pend=Math.max(0,pend-1);if(!pend&&vm&&vstate==='speaking')setV('idle');setTimeout(next,300)})};
+ const k0=kaju;kaju=(t,d)=>k0(t,d).then(e=>{speak(t);return e});
+ async function stt(b){const r=await fetch('/api/stt?lang='+LANG(),{method:'POST',headers:{'content-type':b.type},body:b});return (await r.json()).text}
+ async function listen(){if(rec||!vm||thinking)return;stopAudio();pend=0;
+  try{vstream=vstream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){log('mic_error',e.name);blocked=true;setV('idle');kaju(L('The microphone is blocked. Please allow it in the browser, or tap the keyboard to type.','Mic band hai. Browser mein allow kijiye, ya keyboard dabakar type kijiye.','माइक बंद है। ब्राउज़र में अनुमति दीजिए, या कीबोर्ड दबाकर लिखिए।'));return}
+  if(!vm)return;const chunks=[],r0=rec=new MediaRecorder(vstream);r0.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const an=actx.createAnalyser();an.fftSize=512;const src=actx.createMediaStreamSource(vstream);src.connect(an);const buf=new Uint8Array(512);
+  let heard=0,quiet=0,last=performance.now();const start=last;setV('listening');
+  // shortcut: fixed loudness threshold for end-of-speech; a real VAD (or Scribe realtime) if noisy rooms cut people off
+  const tick=now=>{if(rec!==r0)return;an.getByteTimeDomainData(buf);let s=0;for(const v of buf){const x=(v-128)/128;s+=x*x}const rms=Math.sqrt(s/512),dt=now-last;last=now;
+   vmic.style.setProperty('--lv',Math.min(1,rms*10).toFixed(2));if(rms>.035){heard+=dt;quiet=0}else quiet+=dt;
+   if((heard>250&&quiet>1300)||now-start>25000||(!heard&&now-start>10000)){r0.stop();return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  r0.onstop=async()=>{src.disconnect();vmic.style.removeProperty('--lv');if(rec===r0)rec=null;if(!vm||r0._cancel)return;
+   if(heard<250){setV('idle');return}setV('thinking');
+   try{const t=await stt(new Blob(chunks,{type:chunks[0]?.type||'audio/webm'}));if(!vm)return;
+    if(!t){kaju(L("Sorry, I didn't catch that. Please say it again.",'Sorry, samajh nahi aaya. Ek baar phir boliye.','माफ़ कीजिए, समझ नहीं आया। एक बार फिर बोलिए।'));return}
+    log('voice',t);app.classList.remove('vfresh');await send(t);setTimeout(next,400)}
+   catch(e){log('stt_fail',String(e));if(vm){setV('idle');kaju(L('Voice is not working right now. Please tap the keyboard and type.','Voice abhi kaam nahi kar raha. Keyboard dabakar type kijiye.','आवाज़ अभी काम नहीं कर रही। कीबोर्ड दबाकर लिखिए।'))}}};
+  r0.start()}
+ function openVoice(){if(vm)return;vm=true;blocked=false;t0=Date.now();
+  player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';player.play().catch(()=>{}); // unlocks audio on iOS inside the tap
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+  app.classList.add('vmode');if(!opened)app.classList.add('vfresh');const d=document.createElement('div');d.className='vdiv';
+  d.textContent=`${L('Voice chat','Voice chat','वॉइस चैट')} · ${new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}`;chatEl.appendChild(d);
+  setV('thinking');log('voice_open');kajuSays(opened?L("I'm listening.",'Boliye, sun raha hoon.','बोलिए, सुन रहा हूँ।'):L('Hi! What do you need?','Hi! Bataiye, kya chahiye?','नमस्ते! बताइए, क्या चाहिए?'));opened=true}
+ function closeVoice(typing){if(!vm)return;vm=false;stopAudio();if(rec){rec._cancel=true;rec.stop()}vstream?.getTracks().forEach(t=>t.stop());vstream=null;
+  app.classList.remove('vmode','vfresh');delete app.dataset.v;const m=Math.max(1,Math.round((Date.now()-t0)/60000)),d=document.createElement('div');d.className='vdiv';
+  d.textContent=`${L('Voice chat ended','Voice chat khatam','वॉइस चैट खत्म')} · ${m} min`;chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;log('voice_close',m);if(typing)inp.focus()}
+ vmic.onclick=()=>{blocked=false;if(vstate==='listening'&&rec){rec.stop();return}if(vstate==='speaking'){stopAudio();pend=0;listen();return}if(vstate==='idle')listen()};
+ vbar.querySelector('.vx').onclick=()=>closeVoice();vbar.querySelector('.vkb').onclick=()=>closeVoice(true);
+ window.kajuVoice={open:openVoice,close:closeVoice};
+
+ // composer: "Talk to Kaju" when the box is empty, Send once you type; the small mic is speak-to-type (fills the box, you check, then send)
+ const talkB=document.createElement('button');talkB.type='button';talkB.className='talk';talkB.setAttribute('aria-label','Talk to Kaju');talkB.innerHTML=ICON.wave;talkB.onclick=openVoice;form.appendChild(talkB);
+ const typed=()=>form.classList.toggle('typed',!!inp.value.trim());inp.addEventListener('input',typed);form.addEventListener('submit',()=>setTimeout(typed));typed();
+ mic.innerHTML=ICON.mic;mic.setAttribute('aria-label','Speak to type');mic.hidden=false;
+ mic.onclick=async()=>{if(rec){rec.stop();return}let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){log('mic_error',e.name);kaju('The microphone is blocked. Please allow it in the browser, or type instead.');return}
+  const chunks=[],r0=rec=new MediaRecorder(stream);r0.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mic.classList.add('on');inp.placeholder=L('Listening… tap the mic when done','Sun raha hoon… ho jaye to mic dabaiye','सुन रहा हूँ… हो जाए तो माइक दबाइए');
+  r0.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());mic.classList.remove('on');rec=null;inp.placeholder='…';
+   try{const t=await stt(new Blob(chunks,{type:chunks[0]?.type||'audio/webm'}));inp.placeholder='Type or say anything';
+    if(t){log('dictate',t);inp.value=t;typed();inp.focus()}else kaju("Sorry, I didn't catch that. Please say it again.")}
+   catch(e){inp.placeholder='Type or say anything';log('stt_fail',String(e));kaju('Voice is not working right now. Please type.')}};
+  r0.start()};
+})();
+
+</script>
+</body></html>
