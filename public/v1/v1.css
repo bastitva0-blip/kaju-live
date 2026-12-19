@@ -336,3 +336,7 @@ body.tasks #bar{display:none}
 .thr .tc{font-size:22px;color:var(--mut)}
 
 .t-br{color:#fff;font:700 13px var(--ff);letter-spacing:.02em}
+
+.lng{font:700 13px var(--ff);min-width:40px;border:1px solid var(--line);border-radius:20px;height:32px;align-self:center}
+.lg .row{width:100%;text-align:left}
+.lg .lab{display:block}

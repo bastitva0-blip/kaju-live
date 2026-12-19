@@ -164,7 +164,15 @@
 The user lives in ${P.city || 'Bangalore'}. Decide what the user wants and pull out details. Reply ONLY JSON:
 {"intent":"flight"|"explore"|"order"|"chat","say":"one short friendly sentence","from":"city or null","to":"city or null","date":"YYYY-MM-DD or null","ret":"YYYY-MM-DD or null","adults":number|null,"children":number|null,"seniors":number|null,"cls":"Economy"|"Premium Economy"|"Business"|null,"budget":number|null,"vibe":"mountains"|"beach"|"culture"|"wildlife"|"spiritual"|null,"region":"north"|"south"|"east"|"west"|"intl"|null}
 Rules: "flight" = user names a destination to fly to. "explore" = user wants ideas, is vague ("somewhere north", "holiday", "where should I go", budget trip). "order" = food, groceries, cab, bills, medicine. "chat" = anything else (greetings, questions): answer in "say".
-If from is missing use null (the app fills the home city). Never invent a destination, date, return date or class: use null unless the user said it. "my parents" / "Papa and Mummy" = seniors:2 and adults:0 unless the user says they also travel ("with me", "we"). Only fill adults when the user says how many people.`;
+If from is missing use null (the app fills the home city). Never invent a destination, date, return date or class: use null unless the user said it. "my parents" / "Papa and Mummy" = seniors:2 and adults:0 unless the user says they also travel ("with me", "we"). Only fill adults when the user says how many people.
+${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तुम). Keep city names and numbers as they are.', hinglish: 'Write "say" in Hinglish: everyday Hindi in Roman letters mixed with English, like "Theek hai, Mumbai ki flight dekhti hoon."' }[lang()] || ''}`;
+  // shared with v2 (same origin): en | hi | hinglish
+  const lang = () => localStorage.getItem('kaju-lang') || 'en';
+  const LG = [['en', 'English', 'Kaju talks in English'], ['hinglish', 'Hinglish', 'Hindi + English mix'], ['hi', 'हिंदी', 'Kaju हिंदी में बात करेगा']];
+  function langSheet() {
+    sheet({ title: 'Language', body: `<div class="lg">${LG.map(([k, n, d]) => `<button class="row${lang() === k ? ' hi' : ''}" data-lg="${k}" aria-pressed="${lang() === k}"><span><span class="val">${n}</span><span class="lab">${d}</span></span>${lang() === k ? '<span>✓</span>' : ''}</button>`).join('')}</div>`,
+      onOpen: s => s.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { localStorage.setItem('kaju-lang', b.dataset.lg); closeSheet(); $('#lng').textContent = { en: 'EN', hi: 'हि', hinglish: 'Hi' }[b.dataset.lg]; toast({ en: 'Kaju will talk in English', hi: 'Kaju अब हिंदी में बात करेगा', hinglish: 'Kaju ab Hinglish mein baat karega' }[b.dataset.lg]); }) });
+  }
 
   function localRoute(t) {
     const s = t.toLowerCase();
@@ -226,6 +234,7 @@ If from is missing use null (the app fills the home city). Never invent a destin
 
   function start() {
     MAIN.log = $('#chat'); MAIN.pin = $('#pin');
+    $('#lng').textContent = { en: 'EN', hi: 'हि', hinglish: 'Hi' }[lang()]; $('#lng').onclick = langSheet;
     K.views.thread = threadView;
     ['flight', 'explore', 'order'].forEach(threadify);
     const prevOn = K.onTasks; K.onTasks = () => { prevOn?.(); refreshThreadCards(); if (CTX.taskId && $('#v-thread').classList.contains('on')) { const t = tasks().find(x => x.id === CTX.taskId); const sm = $('#v-thread .thd small'); if (t && sm) { sm.textContent = t.status === 'ongoing' ? 'Kaju is working on this' : t.sub || ''; $('#v-thread .thd b').textContent = t.title; } } };
@@ -246,7 +255,7 @@ If from is missing use null (the app fills the home city). Never invent a destin
     say, me, slot, typing, pin, status, toast, scroll, chipsRow,
     sheet, closeSheet, go, views: {}, flows: {},
     tasks, saveTasks, addTask, updateTask,
-    ai, send, history: [], onSay: null, start, threads: THREADS, openThread,
+    ai, send, history: [], onSay: null, start, threads: THREADS, openThread, lang,
   };
   Object.defineProperty(K, 'capture', { get: () => CTX.capture, set: v => { CTX.capture = v; } });
   Object.defineProperty(K, 'ctx', { get: () => CTX });

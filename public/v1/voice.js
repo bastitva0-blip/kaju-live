@@ -30,7 +30,7 @@
   function srStart() {
     if (srOn && !busy && state !== 'speaking') setV('listening');
     if (!SR || srOn || !vm || muted || blocked) return;
-    sr = new SR(); sr.lang = 'en-IN'; sr.interimResults = true; sr.continuous = true; srOn = true;
+    sr = new SR(); sr.lang = K.lang() === 'hi' ? 'hi-IN' : 'en-IN'; sr.interimResults = true; sr.continuous = true; srOn = true;
     sr.onresult = e => {
       let fin = '', mid = '';
       for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (mid += e.results[i][0].transcript));
@@ -64,7 +64,7 @@
       saying = t.toLowerCase();
       player.onended = player.onpause = () => { const was = saying; setTimeout(() => { if (saying === was) saying = ''; }, 1500); res(); };
       player.onerror = () => { saying = ''; manual = !SR; res(); };
-      player.src = '/api/tts?lang=en&text=' + encodeURIComponent(t); setV('speaking'); await player.play();
+      player.src = '/api/tts?lang=' + (K.lang() === 'hi' ? 'hi' : 'en') + '&text=' + encodeURIComponent(t); setV('speaking'); await player.play();
     } catch { manual = true; res(); }
   });
   const speak = t => {
@@ -78,7 +78,7 @@
   K.onSay = (text, o) => { prevSay?.(text, o); if (vm) speak(text); };
 
   async function stt(b) {
-    const r = await fetch('/api/stt?lang=en', { method: 'POST', headers: { 'content-type': b.type }, body: b });
+    const r = await fetch('/api/stt?lang=' + (K.lang() === 'hi' ? 'hi' : 'en'), { method: 'POST', headers: { 'content-type': b.type }, body: b });
     if (!r.ok) throw new Error(r.status);
     return (await r.json()).text;
   }
@@ -151,7 +151,7 @@
     player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => {}); // unlocks audio on iOS inside the tap
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
     ov.hidden = false; verr.hidden = true; micIcon(); chips(); setV('thinking');
-    if (greeted) listen(); else { greeted = true; K.say('Hi! What do you need?'); }
+    if (greeted) listen(); else { greeted = true; K.say({ hi: 'नमस्ते! बताइए, क्या करना है?', hinglish: 'Namaste! Bataiye, kya karna hai?' }[K.lang()] || 'Hi! What do you need?'); }
     if (SR) srStart();
   }
   function close(typing) {
