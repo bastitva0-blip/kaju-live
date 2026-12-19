@@ -22,7 +22,36 @@
   const vst = $('.vst', ov), verr = $('.verr', ov), vmic = $('.vmic', ov), face = $('.vface', ov);
 
   let vm = false, muted = false, blocked = false, manual = false, busy = false, greeted = false, state = '';
-  let rec = null, stream = null, actx = null, pend = 0, gen = 0, q = Promise.resolve();
+  let rec = null, stream = null, actx = null, pend = 0, gen = 0, q = Promise.resolve(), saying = '';
+  // Live recognition (Chrome, Android, Safari): words appear as you speak and send the moment you stop, mic stays open while Kaju talks.
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition, sr = null, srOn = false, waiting = null;
+  const words = x => x.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
+  const isEcho = x => { if (!saying) return false; const w = words(x); return w.length > 0 && w.filter(v => saying.includes(v)).length / w.length > .7; };
+  function srStart() {
+    if (srOn && !busy && state !== 'speaking') setV('listening');
+    if (!SR || srOn || !vm || muted || blocked) return;
+    sr = new SR(); sr.lang = 'en-IN'; sr.interimResults = true; sr.continuous = true; srOn = true;
+    sr.onresult = e => {
+      let fin = '', mid = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (mid += e.results[i][0].transcript));
+      const live = (fin || mid).trim();
+      if (!live || isEcho(live)) return;
+      if (state === 'speaking' && words(live).length >= 2) stopAudio(); // barge-in
+      if (!busy) { setV('listening'); vst.textContent = '“' + live + '”'; }
+      if (fin.trim()) submit(fin.trim());
+    };
+    sr.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { blocked = true; verr.hidden = false; setV('idle'); } else if (e.error === 'network') { SR = null; next(); } };
+    sr.onend = () => { srOn = false; if (vm && !muted && !blocked) setTimeout(srStart, 150); };
+    try { sr.start(); } catch { srOn = false; }
+    if (state !== 'speaking' && !busy) setV('listening');
+  }
+  const srStop = () => { srOn = false; if (sr) { sr.onend = null; try { sr.abort(); } catch {} sr = null; } };
+  async function submit(t) {
+    if (busy) { waiting = t; return; }
+    stopAudio(); busy = true; setV('thinking');
+    try { await K.send(t); } finally { busy = false; if (vm && state === 'thinking') setV('listening'); }
+    if (waiting) { const w = waiting; waiting = null; submit(w); }
+  }
   const player = new Audio();
   const setV = s => { state = s; ov.dataset.v = s; vst.textContent = muted && s === 'idle' ? ST.muted : ST[s]; };
   const stopAudio = () => { gen++; player.pause(); pend = 0; };
@@ -32,18 +61,16 @@
   const play = (t, g) => new Promise(async res => {
     if (!vm || g !== gen) return res();
     try {
-      const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t, lang: 'en' }) });
-      if (!r.ok) throw new Error(r.status);
-      const u = URL.createObjectURL(await r.blob());
-      if (!vm || g !== gen) return res();
-      player.onended = player.onerror = player.onpause = () => { URL.revokeObjectURL(u); res(); };
-      player.src = u; setV('speaking'); await player.play();
+      saying = t.toLowerCase();
+      player.onended = player.onpause = () => { const was = saying; setTimeout(() => { if (saying === was) saying = ''; }, 1500); res(); };
+      player.onerror = () => { saying = ''; manual = !SR; res(); };
+      player.src = '/api/tts?lang=en&text=' + encodeURIComponent(t); setV('speaking'); await player.play();
     } catch { manual = true; res(); }
   });
   const speak = t => {
     t = String(t).replace(/<[^>]*>/g, ' ').replace(/[^\p{L}\p{M}\p{N}\p{P}\s₹]/gu, '').trim();
     if (!vm || !t) return;
-    cancelRec(); pend++;
+    if (!SR) cancelRec(); pend++;
     const g = gen;
     q = q.then(() => play(t, g)).then(() => { pend = Math.max(0, pend - 1); if (!pend && vm && state === 'speaking') setV('idle'); if (!pend && manual && vm) setV('idle'); setTimeout(next, 300); });
   };
@@ -57,6 +84,7 @@
   }
 
   async function listen() {
+    if (SR) return srStart();
     if (rec || !vm || busy) return;
     stopAudio(); verr.hidden = true;
     try { stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
@@ -114,27 +142,28 @@
     $('.vlines', ov).replaceChildren(...[...chatEl().querySelectorAll('.b')].slice(-3).map(b => el(`<p class="${b.classList.contains('u') ? 'u' : 'k'}">${esc(b.textContent)}</p>`)));
   }
   let raf = 0;
-  new MutationObserver(() => { if (vm && !raf) raf = requestAnimationFrame(() => { raf = 0; chips(); }); }).observe(chatEl(), { childList: true, subtree: true });
+  new MutationObserver(() => { if (vm && !raf) raf = requestAnimationFrame(() => { raf = 0; chips(); }); }).observe($('#views'), { childList: true, subtree: true });
 
   function open() {
     if (vm) return;
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return K.toast('Voice does not work in this browser. Please type.');
+    if (!SR && (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)) return K.toast('Voice does not work in this browser. Please type.');
     vm = true; blocked = false; manual = false; muted = false;
     player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => {}); // unlocks audio on iOS inside the tap
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
     ov.hidden = false; verr.hidden = true; micIcon(); chips(); setV('thinking');
     if (greeted) listen(); else { greeted = true; K.say('Hi! What do you need?'); }
+    if (SR) srStart();
   }
   function close(typing) {
     if (!vm) return;
-    vm = false; stopAudio(); cancelRec();
+    vm = false; stopAudio(); cancelRec(); srStop();
     stream?.getTracks().forEach(t => t.stop()); stream = null;
     ov.hidden = true; K.scroll();
     if (typing) $('#msg').focus();
   }
   const micIcon = () => { vmic.innerHTML = muted ? ICON.off : ICON.mic; vmic.setAttribute('aria-label', muted ? 'Turn mic on' : 'Turn mic off'); vmic.classList.toggle('off', muted); };
 
-  vmic.onclick = () => { muted = !muted; micIcon(); if (muted) { cancelRec(); setV('idle'); } else { blocked = false; manual = false; listen(); } };
+  vmic.onclick = () => { muted = !muted; micIcon(); if (muted) { cancelRec(); srStop(); setV('idle'); } else { blocked = false; manual = false; listen(); } };
   face.onclick = () => { if (state === 'speaking') { stopAudio(); manual = false; listen(); } else if (state === 'idle' && !muted) { blocked = false; manual = false; listen(); } };
   $('button', verr).onclick = () => { blocked = false; listen(); };
   $('.vx', ov).onclick = () => close();

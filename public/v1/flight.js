@@ -409,7 +409,7 @@ ${s.fare ? `<p class="small mut fl-pad">Carry your ${s.fare.toLowerCase()} ID ca
       files: [{ name: 'E-ticket.pdf', sub: `PNR ${pnr}` }], payments: [{ label: `${inr(total)} to ${f.air}`, sub: `UPI · ${app}`, kind: 'paid', amount: total }],
       chat: [{ from: 'u', text: s.text }, { from: 'k', text: `Booked. PNR ${pnr}. ${line}` }] });
     K.say('Saved in your Tasks.');
-    K.slot('<button class="btn ghost">Open task</button>').firstElementChild.onclick = () => K.go('task', task.id);
+    K.slot('<button class="btn ghost">Open task</button>').firstElementChild.onclick = () => K.go('task', task.id, { detail: true });
     const prev = s, chips = ['Web check-in opens 48h before', 'Book a cab to the airport?'];
     if (prev.ret) chips.unshift(`Book return on ${sd(prev.ret)}`);
     K.chipsRow(chips, p => {

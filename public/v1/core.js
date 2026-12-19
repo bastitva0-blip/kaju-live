@@ -54,14 +54,72 @@
   const closeSheet = () => document.querySelectorAll('.scrim').forEach(s => s.remove());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+  // ---------- threads: every action gets its own sub-chat (meeting 19 Dec); small talk stays in main ----------
+  const MAIN = { id: 'main', log: null, pin: null, capture: null };
+  const THREADS = {};
+  let CTX = MAIN;
+  function activate(c) {
+    if (!c || c === CTX) return;
+    for (const k of ['log', 'pin']) { CTX[k]?.removeAttribute('id'); c[k]?.setAttribute('id', k === 'log' ? 'chat' : 'pin'); }
+    CTX = c;
+  }
+  const META = {
+    flight: r => ['✈', r.to ? `Flight to ${city(r.to)?.name || r.to}` : 'Book a flight', 'Travel'],
+    explore: () => ['🧭', 'Trip ideas', 'Travel'],
+    order: (r, t) => { const s = t.toLowerCase(); return /cab|uber|ola|rapido|taxi|airport/.test(s) ? ['🚕', 'Book a cab', 'Cabs'] : /bill|recharge|electric|water|gas/.test(s) ? ['🧾', 'Pay a bill', 'Bills & recharges'] : /medicine|tablet|pharma|1mg/.test(s) ? ['💊', 'Order medicines', 'Health'] : /grocer|milk|vegetable|blinkit|instamart|bigbasket|zepto/.test(s) ? ['🛒', 'Order groceries', 'Groceries'] : ['🍲', 'Order food', 'Food']; },
+  };
+  function openThread(kind, r, text) {
+    const [icon, title, cat] = (META[kind] || (() => ['💬', 'New task', 'Other']))(r, text);
+    activate(MAIN);
+    const t = addTask({ kind, icon, title, cat, sub: 'In progress', status: 'ongoing', who: 'Me', chat: [{ from: 'u', text }] });
+    const c = THREADS[t.id] = { id: t.id, taskId: t.id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null };
+    const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress · tap to open</small></span><span class="tc">›</span></button>`);
+    card.querySelector('button').onclick = () => go('thread', t.id);
+    go('thread', t.id);
+    me(text);
+    return c;
+  }
+  function threadify(kind) {
+    const fn = K.flows[kind]; if (!fn) return;
+    K.flows[kind] = async (r, text) => {
+      const cur = CTX.taskId && tasks().find(x => x.id === CTX.taskId);
+      // stay in this thread while it's still open (trip ideas → flight booking stays in one thread)
+      if (cur && cur.status === 'ongoing' && (cur.kind === kind || (cur.kind === 'explore' && kind === 'flight'))) {
+        if (cur.kind !== kind) { const [icon, title] = META[kind](r, text); updateTask(cur.id, { kind, icon, title }); }
+        return fn(r, text);
+      }
+      openThread(kind, r, text || r.say || '');
+      return fn(r, text);
+    };
+  }
+  function refreshThreadCards() {
+    const all = tasks();
+    document.querySelectorAll('.thr[data-thread]').forEach(b => {
+      const t = all.find(x => x.id === b.dataset.thread); if (!t) return;
+      b.querySelector('b').textContent = t.title; b.querySelector('.ti').textContent = t.icon || '💬';
+      b.querySelector('small').textContent = (t.status === 'ongoing' ? 'In progress' : t.status === 'done' ? 'Done' : t.sub || 'Saved in Tasks') + ' · tap to open';
+      b.classList.toggle('done', t.status !== 'ongoing');
+    });
+  }
+  function threadView(sec, id) {
+    const t = tasks().find(x => x.id === id) || {}, c = THREADS[id];
+    sec.replaceChildren(el(`<div class="thd"><button class="ib" aria-label="Back to Kaju" data-back>‹</button><span class="ti">${t.icon || '💬'}</span><span class="tt"><b>${esc(t.title || 'Task')}</b><small>${t.status === 'ongoing' ? 'Kaju is working on this' : esc(t.sub || '')}</small></span><button class="chip" data-detail>Files &amp; payments</button></div>`), c.pin, c.log);
+    sec.querySelector('[data-back]').onclick = () => go('chat');
+    sec.querySelector('[data-detail]').onclick = () => go('task', id, { detail: true });
+  }
+
   // ---------- views ----------
-  function go(name, arg) {
+  function go(name, arg, opt) {
+    if (name === 'task' && THREADS[arg] && !opt?.detail) name = 'thread';
+    activate(name === 'thread' ? THREADS[arg] : MAIN);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
-    document.body.classList.toggle('tasks', name !== 'chat');
-    $('#tabs').hidden = name === 'chat';
+    const talk = name === 'chat' || name === 'thread';
+    document.body.classList.toggle('tasks', !talk);
+    $('#tabs').hidden = talk;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === name || (name === 'task' && b.dataset.go === 'tasks')));
     K.views[name]?.($('#v-' + name), arg);
-    if (name === 'chat') scroll();
+    if (name === 'chat') status();
+    if (talk) scroll();
   }
   document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 
@@ -72,7 +130,13 @@
   ];
   const tasks = () => { try { return JSON.parse(localStorage.getItem(TKEY)) || seed.slice(); } catch { return seed.slice(); } };
   const saveTasks = t => localStorage.setItem(TKEY, JSON.stringify(t));
-  function addTask(t) { const all = tasks(); t.id ||= 't' + Date.now(); t.created = Date.now(); t.chat ||= []; t.files ||= []; t.payments ||= []; all.unshift(t); saveTasks(all); K.onTasks?.(); return t; }
+  function addTask(t) {
+    const all = tasks(); if (!t.id && CTX.taskId) t.id = CTX.taskId;
+    t.id ||= 't' + Date.now(); t.chat ||= []; t.files ||= []; t.payments ||= [];
+    const i = all.findIndex(x => x.id === t.id);
+    if (i >= 0) { t.created = all[i].created; all.splice(i, 1); } else t.created = Date.now();
+    all.unshift(t); saveTasks(all); K.onTasks?.(); return t;
+  }
   function updateTask(id, patch) { const all = tasks(); const t = all.find(x => x.id === id); if (t) { Object.assign(t, typeof patch === 'function' ? patch(t) || {} : patch); saveTasks(all); K.onTasks?.(); } return t; }
 
   // ---------- AI ----------
@@ -97,6 +161,21 @@ If from is missing use null (the app fills the home city). Never invent a destin
     return { intent: 'chat', say: /hi|hello|namaste/.test(s) ? `Namaste${P.name ? ' ' + P.name.split(' ')[0] : ''}! I can book flights, find places to visit, pay bills or order food. What would you like?` : 'I can help with flights, trips, bills and orders. What would you like to do?' };
   }
 
+  // The model gets weekdays wrong; resolve them here. "next friday" = the coming Friday.
+  function relDate(t) {
+    const d = today();
+    if (/day after tomorrow|parso/.test(t)) d.setDate(d.getDate() + 2);
+    else if (/tomorrow|\bkal\b/.test(t)) d.setDate(d.getDate() + 1);
+    else if (/\btoday\b|\baaj\b/.test(t)) {}
+    else {
+      const m = t.match(/\b(sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?\b/); if (!m) return null;
+      const want = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].slice(0, 3));
+      let add = (want - d.getDay() + 7) % 7 || 7;
+      if (/next week/.test(t)) add += 7;
+      d.setDate(d.getDate() + add);
+    }
+    return iso(d);
+  }
   async function route(text) {
     const t = typing();
     let r;
@@ -106,6 +185,7 @@ If from is missing use null (the app fills the home city). Never invent a destin
     if (r.from === null || r.from === undefined) r.from = P.city || 'Bangalore';
     const t2 = text.toLowerCase();
     if (!/\d|today|tomorrow|tonight|week|month|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|kal|parso|holi|diwali/.test(t2)) r.date = r.ret = null;
+    const rel = relDate(t2); if (rel) r.date = rel;
     if (!/return|round|back on|coming back/.test(t2)) r.ret = null;
     if (!/class|business|premium/.test(t2)) r.cls = null;
     if (r.seniors && !/\b(me|i|we|us|myself|with me)\b/.test(t2) && !/\d+\s*(adult|people|log)/.test(t2)) r.adults = 0;
@@ -130,6 +210,10 @@ If from is missing use null (the app fills the home city). Never invent a destin
   }
 
   function start() {
+    MAIN.log = $('#chat'); MAIN.pin = $('#pin');
+    K.views.thread = threadView;
+    ['flight', 'explore', 'order'].forEach(threadify);
+    const prevOn = K.onTasks; K.onTasks = () => { prevOn?.(); refreshThreadCards(); if (CTX.taskId && $('#v-thread').classList.contains('on')) { const t = tasks().find(x => x.id === CTX.taskId); const sm = $('#v-thread .thd small'); if (t && sm) { sm.textContent = t.status === 'ongoing' ? 'Kaju is working on this' : t.sub || ''; $('#v-thread .thd b').textContent = t.title; } } };
     const f = $('#bar'), m = $('#msg');
     m.addEventListener('input', () => f.classList.toggle('typed', !!m.value.trim()));
     f.addEventListener('submit', e => { e.preventDefault(); const v = m.value; m.value = ''; f.classList.remove('typed'); send(v); });
@@ -147,6 +231,8 @@ If from is missing use null (the app fills the home city). Never invent a destin
     say, me, slot, typing, pin, status, toast, scroll, chipsRow,
     sheet, closeSheet, go, views: {}, flows: {},
     tasks, saveTasks, addTask, updateTask,
-    ai, send, history: [], capture: null, onSay: null, start,
+    ai, send, history: [], onSay: null, start, threads: THREADS, openThread,
   };
+  Object.defineProperty(K, 'capture', { get: () => CTX.capture, set: v => { CTX.capture = v; } });
+  Object.defineProperty(K, 'ctx', { get: () => CTX });
 })();
