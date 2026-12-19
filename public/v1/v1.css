@@ -334,3 +334,5 @@ body.tasks #bar{display:none}
 .thr{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:1px solid var(--pri-line);border-left:4px solid var(--pri);border-radius:var(--r-card);padding:10px 14px}
 .thr.done{border-color:var(--line);border-left-color:var(--tag)}
 .thr .tc{font-size:22px;color:var(--mut)}
+
+.t-br{color:#fff;font:700 13px var(--ff);letter-spacing:.02em}

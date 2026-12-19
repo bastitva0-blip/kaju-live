@@ -28,7 +28,7 @@
   const isTravel = t => t.kind === 'flight' || /travel/i.test(t.cat || '');
   const isBill = t => t.kind === 'bill' || /bill|recharge/i.test(t.cat || '');
   const statusLine = t => [ST[t.status] || 'Ongoing', [whenLab(t).toLowerCase(), t.time].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  const ico = t => `<span class="t-ic" style="background:${BG[t.kind] || BG.chat}" aria-hidden="true">${esc(t.icon || '•')}</span>`;
+  const ico = t => t.brand ? `<span class="t-ic t-br" style="background:${esc(t.brand.c)}" aria-hidden="true">${esc(t.brand.t)}</span>` : `<span class="t-ic" style="background:${BG[t.kind] || BG.chat}" aria-hidden="true">${esc(t.icon || '•')}</span>`;
 
   function match(t, f = F, c = chip) {
     if (c === 'done' && t.status !== 'done') return false;
@@ -181,7 +181,7 @@
 
   function timeline(t) {
     const d = t.status === 'done', pd = paid(t), nf = arr(t.files).length, when = [whenLab(t), t.time].filter(Boolean).join(', ');
-    const S = t.kind === 'flight' ? [['Booked', pd ? `Paid ${inr(pd)}` : t.sub, pd > 0 || d || t.status !== 'needs'], ['Ticket saved', t.pnr ? 'PNR ' + t.pnr : '', nf > 0 || d], ['Web check-in', 'Opens 48 hours before the flight', d], ['Flight day', when, d]]
+    const S = t.kind === 'flight' ? [['Booked', pd ? `Paid ${inr(pd)}` : t.sub, pd > 0 || d || t.status !== 'needs'], ['Ticket saved', t.pnr ? 'PNR ' + t.pnr : '', nf > 0 || d], ['Web check-in', 'Opens 48 hours before the flight', d], ['Leave for the airport', 'Reminder 3 hours before take-off', d], ['Flight day', when, d]]
       : t.kind === 'bill' ? [['Bill found', t.sub, true], ['Paid', pd ? inr(pd) : 'Waiting for your OK', pd > 0 || d], ['Receipt saved', '', nf > 0 || d]]
       : t.kind === 'reminder' ? [['Reminder set', t.sub, true], ['Next reminder', when, d]]
       : t.kind === 'order' ? [['Ordered', t.sub, true], ['On the way', '', d], ['Delivered', '', d]]

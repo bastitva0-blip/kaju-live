@@ -391,21 +391,34 @@ ${s.fare ? `<p class="small mut fl-pad">Carry your ${s.fare.toLowerCase()} ID ca
       bd.innerHTML = '<div class="fl-pinv"><div class="typing" aria-label="Paying"><i></i><i></i><i></i></div><p>Paying…</p></div>';
       await wait(1000);
       if (localStorage.kajuForce === 'fail') { bd.innerHTML = `<div class="fl-pinv"><b>Payment didn't go through.</b><p>No money was taken.</p><button class="btn" data-retry>Retry</button><button class="btn ghost" data-other>Use another app</button></div>`; return; }
-      K.closeSheet(); done(app, total);
+      K.closeSheet(); done(app, total, localStorage.kajuForce === 'noticket');
     };
     choose();
   }
 
-  function done(app, total) {
-    const f = s.f, R = rng(Date.now()), pnr = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join('');
+  function done(app, total, stuck) {
+    const f = s.f;
+    if (stuck) { // meeting edge case: paid but airline hasn't issued the ticket
+      const t = K.addTask({ kind: 'flight', icon: '✈', brand: { t: f.code, c: f.color }, title: `Flight to ${s.to.name}`, sub: `Ticket pending · paid ${inr(total)}`, status: 'needs', when: iso(s.date), cat: 'Travel', who: s.people.map(p => p.n).join(', '),
+        payments: [{ label: `${inr(total)} to ${f.air}`, sub: `UPI · ${app}`, kind: 'paid', amount: total }] });
+      const c = K.slot(`<div class="card fl"><div class="fl-pad"><b class="fl-h">Payment received, ticket pending</b><p class="small">${f.air} has not confirmed your seat yet. This usually clears in a few minutes. Your ${inr(total)} is safe: if there is no ticket in 30 minutes, the full amount comes back to ${esc(app)} within 24 hours.</p>
+<div class="fl-btns"><button class="btn" data-again>Check again</button><button class="btn ghost" data-refund>Get a refund now</button></div></div></div>`);
+      c.querySelector('[data-again]').onclick = () => { c.querySelectorAll('button').forEach(b => b.disabled = true); K.typing(); setTimeout(() => { document.querySelector('#chat .typing')?.remove(); done(app, total); }, 1200); };
+      c.querySelector('[data-refund]').onclick = () => { c.querySelectorAll('button').forEach(b => b.disabled = true); K.updateTask(t.id, x => ({ status: 'done', sub: `Refunded ${inr(total)}`, payments: [...x.payments, { label: `${inr(total)} refund`, sub: `Back to ${app} in 24 hours`, kind: 'refund', amount: -total }] })); K.say(`Refund started. ${inr(total)} will be back in ${app} within 24 hours. I'll tell you when it lands.`); };
+      K.pin(null); K.status(); K.capture = null; return;
+    }
+    const R = rng(Date.now()), pnr = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join('');
     const line = `${f.air} ${f.no} · ${fmtDate(s.date)} · ${hm(f.dep)} ${s.from.code} → ${hm(f.arr)} ${s.to.code}`;
     const names = s.people.map(p => p.n).join(', ');
     document.querySelectorAll('#chat .fl-live').forEach(n => n.classList.remove('fl-live'));
     const d = K.slot(`<div class="card fl fl-done"><div class="fl-pad"><span class="fl-ok">${I.tick}</span><b class="fl-h">Booked!</b><p class="small mut">PNR</p><p class="fl-pnr">${pnr}</p><p class="small fl-gap">${line}</p><p class="small mut">Ticket sent on WhatsApp and email</p>
 <div class="fl-btns"><button class="btn ghost" data-share>Share ticket</button><button class="btn ghost" data-track>Track flight</button></div></div></div>`);
     d.querySelector('[data-share]').onclick = () => { const text = `Flight booked. PNR ${pnr}. ${line}`; navigator.share ? navigator.share({ title: 'Flight ticket', text }).catch(() => {}) : (navigator.clipboard?.writeText(text), K.toast('Ticket details copied')); };
-    d.querySelector('[data-track]').onclick = () => K.toast('Live flight status shows here on the day of travel');
-    const task = K.addTask({ kind: 'flight', icon: '✈', title: `Flight to ${s.to.name}`, sub: `${f.air} · ${inr(total)}`, status: 'scheduled', when: iso(s.date), cat: 'Travel', who: names, time: hm(f.dep), pnr,
+    d.querySelector('[data-track]').onclick = () => K.sheet({ title: `${f.air} ${f.no}`, body: `<div class="fl-pad"><p class="small mut">${fmtDate(s.date)}</p>
+<div class="row"><span><span class="lab">Status</span><span class="val">On time</span></span><span class="r"><span class="lab">Departs</span><span class="val">${hm(f.dep)} ${s.from.code}</span></span></div>
+<div class="row"><span><span class="lab">Gate</span><span class="val">Shown 2 hours before</span></span><span class="r"><span class="lab">Arrives</span><span class="val">${hm(f.arr)} ${s.to.code}</span></span></div>
+<p class="small mut">Kaju will message you if the time or gate changes, and remind you to leave for the airport 3 hours before.</p></div>`, foot: '<button class="btn" data-x>OK</button>', onOpen: sh => sh.querySelector('[data-x]').onclick = K.closeSheet });
+    const task = K.addTask({ kind: 'flight', icon: '✈', brand: { t: f.code, c: f.color }, title: `Flight to ${s.to.name}`, sub: `${f.air} · ${inr(total)}`, status: 'scheduled', when: iso(s.date), cat: 'Travel', who: names, time: hm(f.dep), pnr,
       files: [{ name: 'E-ticket.pdf', sub: `PNR ${pnr}` }], payments: [{ label: `${inr(total)} to ${f.air}`, sub: `UPI · ${app}`, kind: 'paid', amount: total }],
       chat: [{ from: 'u', text: s.text }, { from: 'k', text: `Booked. PNR ${pnr}. ${line}` }] });
     K.say('Saved in your Tasks.');
