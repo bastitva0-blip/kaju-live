@@ -14,6 +14,11 @@ The AI replies (NVIDIA NIM, Nemotron) and the voice (ElevenLabs Flash for speech
 - **Aa** menu: text size, three fonts, and Kaju's language (English, Hinglish, हिन्दी)
 - Voice mode: full screen, hands-free; Kaju speaks, listens and sends when you stop talking
 
+## Versions
+
+- `/` — v2, the current build (free exploration, voice, onboarding, everyday tasks). Source in `src/`, built into `public/index.html`.
+- `/v1/` — v1, a close copy of Yogin's Figma (V1 Progressive Disclosure, Tasks final flow, Task detail) with his light tokens. Plain files in `public/v1/` (no build step): `core.js` shell and router, `flight.js`, `tasks.js`, `explore.js`, `voice.js`, `v1.css`.
+
 ## Layout
 
 ```
