@@ -418,7 +418,7 @@ ${s.fare ? `<p class="small mut fl-pad">Carry your ${s.fare.toLowerCase()} ID ca
 <div class="row"><span><span class="lab">Status</span><span class="val">On time</span></span><span class="r"><span class="lab">Departs</span><span class="val">${hm(f.dep)} ${s.from.code}</span></span></div>
 <div class="row"><span><span class="lab">Gate</span><span class="val">Shown 2 hours before</span></span><span class="r"><span class="lab">Arrives</span><span class="val">${hm(f.arr)} ${s.to.code}</span></span></div>
 <p class="small mut">Kaju will message you if the time or gate changes, and remind you to leave for the airport 3 hours before.</p></div>`, foot: '<button class="btn" data-x>OK</button>', onOpen: sh => sh.querySelector('[data-x]').onclick = K.closeSheet });
-    const task = K.addTask({ kind: 'flight', icon: '✈', brand: { t: f.code, c: f.color }, title: `Flight to ${s.to.name}`, sub: `${f.air} · ${inr(total)}`, status: 'scheduled', when: iso(s.date), cat: 'Travel', who: names, time: hm(f.dep), pnr,
+    const task = K.addTask({ ...(s.back ? { id: 't' + Date.now() } : {}), kind: 'flight', icon: '✈', brand: { t: f.code, c: f.color }, title: `${s.back ? 'Return flight' : 'Flight'} to ${s.to.name}`, sub: `${f.air} · ${inr(total)}`, status: 'scheduled', when: iso(s.date), cat: 'Travel', who: names, time: hm(f.dep), pnr,
       files: [{ name: 'E-ticket.pdf', sub: `PNR ${pnr}` }], payments: [{ label: `${inr(total)} to ${f.air}`, sub: `UPI · ${app}`, kind: 'paid', amount: total }],
       chat: [{ from: 'u', text: s.text }, { from: 'k', text: `Booked. PNR ${pnr}. ${line}` }] });
     K.say('Saved in your Tasks.');
@@ -428,7 +428,7 @@ ${s.fare ? `<p class="small mut fl-pad">Carry your ${s.fare.toLowerCase()} ID ca
     K.chipsRow(chips, p => {
       if (p.startsWith('Web')) { K.updateTask(task.id, t => ({ chat: [...t.chat, { from: 'k', text: 'I will remind you when web check-in opens.' }] })); return K.say('I will remind you 48 hours before the flight, when web check-in opens.'); }
       if (p.startsWith('Book a cab')) return K.send('Book a cab to the airport');
-      K.flows.flight({ from: prev.to.name, to: prev.from.name, date: iso(prev.ret), ret: null, adults: prev.ad, seniors: prev.sn, children: prev.ch, cls: prev.cls }, `Return flight to ${prev.from.name}`);
+      K.flows.flight({ from: prev.to.name, to: prev.from.name, date: iso(prev.ret), ret: null, adults: prev.ad, seniors: prev.sn, children: prev.ch, cls: prev.cls, isReturn: true }, `Return flight to ${prev.from.name}`);
     });
     K.pin(null); K.status(); K.capture = null;
   }
@@ -437,7 +437,7 @@ ${s.fare ? `<p class="small mut fl-pad">Carry your ${s.fare.toLowerCase()} ID ca
     const n = v => Math.max(0, Math.min(9, +v || 0));
     document.querySelectorAll('#chat .fl').forEach(x => x.classList.add('fl-old'));
     s = { text, stage: 0, from: K.city(r.from), to: K.city(r.to), date: r.date ? K.D(r.date) : null, ret: r.ret ? K.D(r.ret) : null,
-      ad: n(r.adults), sn: n(r.seniors), ch: n(r.children), inf: 0, cls: CLS.includes(r.cls) ? r.cls : 'Economy', fare: null, work: false };
+      ad: n(r.adults), sn: n(r.seniors), ch: n(r.children), inf: 0, cls: CLS.includes(r.cls) ? r.cls : 'Economy', fare: null, work: false, back: !!r.isReturn };
     s.paxSet = s.ad + s.sn + s.ch > 0;
     if (s.ad + s.sn === 0) s.ad = 1;
     if (s.sn) s.fare = 'Senior Citizen';

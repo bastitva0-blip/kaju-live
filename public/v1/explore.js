@@ -115,9 +115,11 @@
     { re: /./, key: 'food', app: 'Swiggy', cat: 'Food', icon: '🍲', title: 'Dinner order', items: [['Dal khichdi', 220], ['Phulka × 4', 96], ['Curd', 60]], eta: '35 min' },
   ];
 
+  const BR = { swiggy: ['Sw', '#E5650E'], zomato: ['Zo', '#CB202D'], blinkit: ['Bl', '#0C831F'], zepto: ['Ze', '#5B1E9E'], instamart: ['In', '#E5650E'], bigbasket: ['bb', '#4E7A14'], uber: ['Ub', '#141414'], ola: ['Ola', '#2E2E2E'], rapido: ['Ra', '#6B5900'], pharmeasy: ['Ph', '#10847E'], '1mg': ['1mg', '#C2410C'], paytm: ['Pt', '#002E6E'], magicpin: ['Mp', '#B5179E'] };
+  const badge = app => { const k = Object.keys(BR).find(k => app.toLowerCase().replace(/\s/g, '').includes(k)); return k ? { t: BR[k][0], c: BR[k][1] } : { t: app.slice(0, 2), c: '#141414' }; };
   K.flows.order = async (r, text) => {
     const o = ORDERS.find(x => x.re.test(String(text).toLowerCase()));
-    const app = K.P.apps?.[o.key] || o.app, total = o.items.reduce((s, i) => s + i[1], 0);
+    const a0 = [].concat(K.P.apps?.[o.key] || [])[0], app = (typeof a0 === 'string' ? a0 : a0?.name) || o.app, total = o.items.reduce((s, i) => s + i[1], 0);
     K.say(r.say || `Here is your ${o.title.toLowerCase()} on ${app}.`);
     const card = el(`<div class="card">
       <div class="row"><div><div class="lab">${o.icon} ${esc(app)}</div><div class="val"><b>${esc(o.title)}</b></div></div><span class="tag">${esc(o.eta)}</span></div>
@@ -127,7 +129,7 @@
     const btn = $('.btn', card);
     btn.onclick = () => {
       btn.disabled = true; btn.textContent = 'Paid';
-      K.addTask({ kind: 'order', icon: o.icon, title: o.title, sub: `${app} · ${inr(total)} · ${o.eta}`, status: 'ongoing', cat: o.cat, amount: total, payments: [{ label: `${app} order`, kind: 'paid', amount: total }] });
+      K.addTask({ kind: 'order', icon: o.icon, brand: badge(app), title: o.title, sub: `${app} · ${inr(total)} · ${o.eta}`, status: 'ongoing', cat: o.cat, amount: total, payments: [{ label: `${app} order`, kind: 'paid', amount: total }] });
       K.say('Ordered. Track it in Tasks.');
     };
     K.slot(card);

@@ -98,6 +98,7 @@
     K.flows[kind] = async (r, text) => {
       const cur = CTX.taskId && tasks().find(x => x.id === CTX.taskId);
       // stay in this thread while it's still open (trip ideas → flight booking stays in one thread)
+      if (r?.isReturn && cur?.kind === 'flight') return fn(r, text); // return leg: same thread, its own task
       if (cur && cur.status === 'ongoing' && (cur.kind === kind || (cur.kind === 'explore' && kind === 'flight'))) {
         if (cur.kind !== kind) { const [icon, title] = META[kind](r, text); updateTask(cur.id, { kind, icon, title }); }
         return fn(r, text);
