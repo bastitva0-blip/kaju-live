@@ -367,3 +367,6 @@ body.in-thread #v-chat{filter:blur(6px);opacity:.55;pointer-events:none}
 #app .vbot .vchips{margin:0}
 body.voice #bar{visibility:hidden}
 body.voice #chat,body.voice .log{padding-top:84px;padding-bottom:230px}
+
+/* in a thread the task heading is the header (feedback 20 Dec) */
+body.in-thread #app > header{display:none}
