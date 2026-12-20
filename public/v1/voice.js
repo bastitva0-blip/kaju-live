@@ -12,12 +12,12 @@
   const DEF = [['Book a flight', () => K.send('I want to book a flight')], ['Suggest a holiday', () => K.send('Suggest a holiday')], ['My tasks', () => { close(); K.go('tasks'); }]];
 
   const ov = el(`<div class="vo" role="dialog" aria-modal="true" aria-label="Voice chat with Kaju" hidden>
-    <button class="vface" aria-label="Kaju. Tap to interrupt"><span class="vring"></span><img src="kaju.png" alt=""></button>
-    <p class="vst" aria-live="polite"></p>
-    <div class="verr" hidden><p>Allow the microphone to talk to Kaju</p><button class="btn ghost">Retry</button></div>
+    <div class="vtop"><button class="vface" aria-label="Kaju. Tap to interrupt"><span class="vring"></span><img src="kaju.png" alt=""></button>
+    <p class="vst" aria-live="polite"></p></div>
+    <div class="vbot"><div class="verr" hidden><p>Allow the microphone to talk to Kaju</p><button class="btn ghost">Retry</button></div>
     <div class="vlines" aria-hidden="true"></div>
     <div class="vchips chips"></div>
-    <div class="vbar"><button class="vb vkb" aria-label="Type instead">${ICON.kb}</button><button class="vb vmic" aria-label="Turn mic off">${ICON.mic}</button><button class="vb vx" aria-label="End voice chat">${ICON.x}</button></div></div>`);
+    <div class="vbar"><button class="vb vkb" aria-label="Type instead">${ICON.kb}</button><button class="vb vmic" aria-label="Turn mic off">${ICON.mic}</button><button class="vb vx" aria-label="End voice chat">${ICON.x}</button></div></div></div>`);
   app.append(ov);
   const vst = $('.vst', ov), verr = $('.verr', ov), vmic = $('.vmic', ov), face = $('.vface', ov);
 
@@ -130,7 +130,7 @@
   }
 
   function chips() {
-    const box = $('.vchips', ov), slots = chatEl().querySelectorAll('.slot');
+    const box = $('.vchips', ov), slots = chatEl().querySelectorAll(':scope > .slot');
     const src = [...(slots[slots.length - 1]?.querySelectorAll('.chip, .btn, button') || [])]
       .filter(b => !b.disabled && b.textContent.trim() && b.textContent.trim().length <= 28 && !/pay|confirm|₹|lock/i.test(b.textContent)).slice(0, 4);
     const list = src.length ? src.map(b => [b.textContent.trim(), () => b.click()]) : DEF;
@@ -150,7 +150,7 @@
     vm = true; blocked = false; manual = false; muted = false;
     player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => {}); // unlocks audio on iOS inside the tap
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
-    ov.hidden = false; verr.hidden = true; micIcon(); chips(); setV('thinking');
+    ov.hidden = false; document.body.classList.add('voice'); verr.hidden = true; micIcon(); chips(); setV('thinking');
     if (greeted) listen(); else { greeted = true; K.say({ hi: 'नमस्ते! बताइए, क्या करना है?', hinglish: 'Namaste! Bataiye, kya karna hai?' }[K.lang()] || 'Hi! What do you need?'); }
     if (SR) srStart();
   }
@@ -158,7 +158,7 @@
     if (!vm) return;
     vm = false; stopAudio(); cancelRec(); srStop();
     stream?.getTracks().forEach(t => t.stop()); stream = null;
-    ov.hidden = true; K.scroll();
+    ov.hidden = true; document.body.classList.remove('voice'); K.scroll();
     if (typing) $('#msg').focus();
   }
   const micIcon = () => { vmic.innerHTML = muted ? ICON.off : ICON.mic; vmic.setAttribute('aria-label', muted ? 'Turn mic on' : 'Turn mic off'); vmic.classList.toggle('off', muted); };

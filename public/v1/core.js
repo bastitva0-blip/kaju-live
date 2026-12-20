@@ -74,17 +74,18 @@
     const t = addTask({ kind, icon, title, cat, sub: 'In progress', status: 'ongoing', who: 'Me', chat: [{ from: 'u', text }] });
     const c = THREADS[t.id] = { id: t.id, taskId: t.id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null };
     keep(c);
-    const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress · tap to open</small></span><span class="tc">›</span></button>`);
+    c.q = text;
+    const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress</small></span><em class="tn">Open</em></button>`);
+    card.classList.add('stub');
     card.querySelector('button').onclick = () => go('thread', t.id);
     go('thread', t.id);
-    me(text);
     return c;
   }
   // shortcut: saves the thread as HTML (buttons go inert after reload), move to structured messages if threads must stay interactive
   const HKEY = id => 'kaju-v1-thr-' + id;
   function keep(c) {
     let t = 0;
-    new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(HKEY(c.id), c.log.innerHTML); } catch {} }, 400); }).observe(c.log, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(HKEY(c.id), c.log.innerHTML); } catch {} refreshThreadCards(); }, 400); }).observe(c.log, { childList: true, subtree: true, characterData: true });
   }
   function revive(id) {
     const h = localStorage.getItem(HKEY(id)); if (!h) return null;
@@ -112,14 +113,18 @@
     document.querySelectorAll('.thr[data-thread]').forEach(b => {
       const t = all.find(x => x.id === b.dataset.thread); if (!t) return;
       b.querySelector('b').textContent = t.title; b.querySelector('.ti').textContent = t.icon || '💬';
-      b.querySelector('small').textContent = (t.status === 'ongoing' ? 'In progress' : t.status === 'done' ? 'Done' : t.sub || 'Saved in Tasks') + ' · tap to open';
+      b.querySelector('small').textContent = t.status === 'ongoing' ? 'In progress' : t.status === 'done' ? 'Done' : t.sub || 'Saved in Tasks';
+      const n = THREADS[t.id]?.log.querySelectorAll(':scope > .b.k, :scope > .slot').length || 0, em = b.querySelector('.tn');
+      if (em) em.textContent = n ? `${n} ${n === 1 ? 'reply' : 'replies'}` : 'Open';
       b.classList.toggle('done', t.status !== 'ongoing');
     });
   }
   function threadView(sec, id) {
     const t = tasks().find(x => x.id === id) || {}, c = THREADS[id];
-    sec.replaceChildren(el(`<div class="thd"><button class="ib" aria-label="Back to Kaju" data-back>‹</button><span class="ti">${t.icon || '💬'}</span><span class="tt"><b>${esc(t.title || 'Task')}</b><small>${t.status === 'ongoing' ? 'Kaju is working on this' : esc(t.sub || '')}</small></span><button class="chip" data-detail>Files &amp; payments</button></div>`), c.pin, c.log);
+    const q = c.q || t.chat?.[0]?.text || '';
+    sec.replaceChildren(el(`<div class="thd"><div class="tmeta"><span class="ti">${t.icon || '💬'}</span><span class="tt"><b>${esc(t.title || 'Task')}</b><small>${t.status === 'ongoing' ? 'Kaju is working on this' : esc(t.sub || '')}</small></span><button class="chip" data-detail>Files &amp; payments</button><button class="tdone" data-back aria-label="Close thread">Done</button></div>${q ? `<p class="b u tq">${esc(q)}</p>` : ''}</div>`), c.pin, c.log);
     sec.querySelector('[data-back]').onclick = () => go('chat');
+    sec.onclick = e => { if (e.target === sec) go('chat'); };
     sec.querySelector('[data-detail]').onclick = () => go('task', id, { detail: true });
   }
 
@@ -127,10 +132,12 @@
   function go(name, arg, opt) {
     if (name === 'task' && !opt?.detail && (THREADS[arg] || revive(arg))) name = 'thread';
     activate(name === 'thread' ? THREADS[arg] : MAIN);
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name || (name === 'thread' && v.id === 'v-chat')));
+    document.body.classList.toggle('in-thread', name === 'thread');
+    $('#msg').placeholder = name === 'thread' ? 'Reply…' : 'Message Kaju…';
     const talk = name === 'chat' || name === 'thread';
     document.body.classList.toggle('tasks', !talk);
-    $('#tabs').hidden = talk;
+    $('#tabs').hidden = talk || name === 'task';
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === name || (name === 'task' && b.dataset.go === 'tasks')));
     K.views[name]?.($('#v-' + name), arg);
     if (name === 'chat') status();
