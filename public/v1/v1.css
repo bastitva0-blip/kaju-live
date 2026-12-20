@@ -386,3 +386,11 @@ body.in-thread #app > header{display:none}
 .life-doc>span{display:flex;flex-direction:column;gap:2px;width:100%}
 .life-plan{width:100%;text-align:left}
 .life .lab{display:block}
+
+/* trains */
+.tr-t>span{display:flex;flex-direction:column;gap:3px;width:100%}
+.tr-c{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 10px;min-height:auto;line-height:1.25}
+.tr-c small{font-size:11px;color:#1d7a3a}
+.tr-c.wl small{color:#b4461f}
+.tr select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tr-err{color:#b4461f}
