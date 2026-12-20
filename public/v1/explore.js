@@ -118,8 +118,18 @@
   const BR = { swiggy: ['Sw', '#E5650E'], zomato: ['Zo', '#CB202D'], blinkit: ['Bl', '#0C831F'], zepto: ['Ze', '#5B1E9E'], instamart: ['In', '#E5650E'], bigbasket: ['bb', '#4E7A14'], uber: ['Ub', '#141414'], ola: ['Ola', '#2E2E2E'], rapido: ['Ra', '#6B5900'], pharmeasy: ['Ph', '#10847E'], '1mg': ['1mg', '#C2410C'], paytm: ['Pt', '#002E6E'], magicpin: ['Mp', '#B5179E'] };
   const badge = app => { const k = Object.keys(BR).find(k => app.toLowerCase().replace(/\s/g, '').includes(k)); return k ? { t: BR[k][0], c: BR[k][1] } : { t: app.slice(0, 2), c: '#141414' }; };
   K.flows.order = async (r, text) => {
-    const o = ORDERS.find(x => x.re.test(String(text).toLowerCase()));
-    const a0 = [].concat(K.P.apps?.[o.key] || [])[0], app = (typeof a0 === 'string' ? a0 : a0?.name) || o.app, total = o.items.reduce((s, i) => s + i[1], 0);
+    const KEY = { food: 'food', grocery: 'grocery', meds: 'meds', cab: 'cab', bill: 'pay' }[r?.kind];
+    const base = (KEY && ORDERS.find(x => x.key === KEY)) || ORDERS.find(x => x.re.test(String(text).toLowerCase()));
+    const want = Array.isArray(r?.items) ? r.items.filter(i => i?.name).slice(0, 8) : [];
+    // shortcut: mock prices from the item name (stable per item), swap for the app's real catalogue later
+    const BAND = { grocery: [20, 90], food: [160, 320], meds: [60, 240] }[base.key];
+    const KNOWN = [[/kit ?kat|kurkure|lays|chips|bingo|parle|munch|5 ?star/, 20], [/maggi/, 15], [/dairy milk|chocolate/, 40], [/milk/, 34], [/bread/, 45], [/eggs?/, 84], [/curd|dahi/, 35], [/naan|kulcha|paratha/, 55], [/roti|phulka|chapati/, 18], [/rice|pulao/, 160], [/dal/, 190], [/lassi|chaas|coke|pepsi|thums/, 45]];
+    const cost = n => { const k = KNOWN.find(([re]) => re.test(n.toLowerCase())); if (k) return k[1]; let h = 0; for (const c of n.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return BAND[0] + (h % ((BAND[1] - BAND[0]) / 5 + 1)) * 5; };
+    const said = Object.keys(BR).find(k => String(text).toLowerCase().replace(/\s/g, '').includes(k));
+    const cap = n => n.trim().replace(/^./, c => c.toUpperCase());
+    const o = want.length && BAND ? { ...base, ...(said ? { app: cap(said === 'bigbasket' ? 'BigBasket' : said) } : {}), title: cap(want[0].name) + (want.length > 1 ? ` + ${want.length - 1} more` : ''),
+      items: want.map(i => { const q = Math.max(1, Math.min(20, +i.qty || 1)), n = i.name.trim().replace(/^./, c => c.toUpperCase()); return [`${n}${q > 1 ? ' × ' + q : ''}`, cost(n) * q]; }) } : base;
+    const a0 = [].concat(K.P.apps?.[o.key] || [])[0], app = (said && o.app) || (typeof a0 === 'string' ? a0 : a0?.name) || o.app, total = o.items.reduce((s, i) => s + i[1], 0);
     K.say(r.say || `Here is your ${o.title.toLowerCase()} on ${app}.`);
     const card = el(`<div class="card">
       <div class="row"><div><div class="lab">${o.icon} ${esc(app)}</div><div class="val"><b>${esc(o.title)}</b></div></div><span class="tag">${esc(o.eta)}</span></div>

@@ -66,7 +66,7 @@
   const META = {
     flight: r => ['✈', r.to ? `Flight to ${city(r.to)?.name || r.to}` : 'Book a flight', 'Travel'],
     explore: () => ['🧭', 'Trip ideas', 'Travel'],
-    order: (r, t) => { const s = t.toLowerCase(); return /cab|uber|ola|rapido|taxi|airport/.test(s) ? ['🚕', 'Book a cab', 'Cabs'] : /bill|recharge|electric|water|gas/.test(s) ? ['🧾', 'Pay a bill', 'Bills & recharges'] : /medicine|tablet|pharma|1mg/.test(s) ? ['💊', 'Order medicines', 'Health'] : /grocer|milk|vegetable|blinkit|instamart|bigbasket|zepto/.test(s) ? ['🛒', 'Order groceries', 'Groceries'] : ['🍲', 'Order food', 'Food']; },
+    order: (r, t) => { const s = t.toLowerCase(); const k = { food: ['🍲', 'Order food', 'Food'], grocery: ['🛒', 'Order groceries', 'Groceries'], meds: ['💊', 'Order medicines', 'Health'], cab: ['🚕', 'Book a cab', 'Cabs'], bill: ['🧾', 'Pay a bill', 'Bills & recharges'] }[r?.kind]; if (k) return k; return /cab|uber|ola|rapido|taxi|airport/.test(s) ? ['🚕', 'Book a cab', 'Cabs'] : /bill|recharge|electric|water|gas/.test(s) ? ['🧾', 'Pay a bill', 'Bills & recharges'] : /medicine|tablet|pharma|1mg/.test(s) ? ['💊', 'Order medicines', 'Health'] : /grocer|milk|vegetable|blinkit|instamart|bigbasket|zepto/.test(s) ? ['🛒', 'Order groceries', 'Groceries'] : ['🍲', 'Order food', 'Food']; },
   };
   function openThread(kind, r, text) {
     const [icon, title, cat] = (META[kind] || (() => ['💬', 'New task', 'Other']))(r, text);
@@ -162,9 +162,10 @@
   const next14 = () => Array.from({ length: 14 }, (_, i) => { const d = today(); d.setDate(d.getDate() + i); return `${iso(d)} ${d.toLocaleDateString('en-IN', { weekday: 'long' })}`; }).join(', ');
   const ROUTER = () => `You are Kaju, a warm assistant for Indians over 40. Today is ${iso(today())}. Next 14 days: ${next14()}.
 The user lives in ${P.city || 'Bangalore'}. Decide what the user wants and pull out details. Reply ONLY JSON:
-{"intent":"flight"|"explore"|"order"|"chat","say":"one short friendly sentence","from":"city or null","to":"city or null","date":"YYYY-MM-DD or null","ret":"YYYY-MM-DD or null","adults":number|null,"children":number|null,"seniors":number|null,"cls":"Economy"|"Premium Economy"|"Business"|null,"budget":number|null,"vibe":"mountains"|"beach"|"culture"|"wildlife"|"spiritual"|null,"region":"north"|"south"|"east"|"west"|"intl"|null}
+{"intent":"flight"|"explore"|"order"|"chat","say":"one short friendly sentence","from":"city or null","to":"city or null","date":"YYYY-MM-DD or null","ret":"YYYY-MM-DD or null","adults":number|null,"children":number|null,"seniors":number|null,"cls":"Economy"|"Premium Economy"|"Business"|null,"budget":number|null,"vibe":"mountains"|"beach"|"culture"|"wildlife"|"spiritual"|null,"region":"north"|"south"|"east"|"west"|"intl"|null,"kind":"food"|"grocery"|"meds"|"cab"|"bill"|null,"items":[{"name":"item as the user said it, in English","qty":number}]|null}
 Rules: "flight" = user names a destination to fly to. "explore" = user wants ideas, is vague ("somewhere north", "holiday", "where should I go", budget trip). "order" = food, groceries, cab, bills, medicine. "chat" = anything else (greetings, questions): answer in "say".
 If from is missing use null (the app fills the home city). Never invent a destination, date, return date or class: use null unless the user said it. "my parents" / "Papa and Mummy" = seniors:2 and adults:0 unless the user says they also travel ("with me", "we"). Only fill adults when the user says how many people.
+For "order": put exactly the things the user named in "items" (no extras). Chocolates, chips, snacks, milk, packaged things = kind "grocery"; cooked dishes / restaurant food = "food". In "say", repeat the items and say you'll show them to confirm. Never ask for the address: their home address is saved.
 ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तुम). Keep city names and numbers as they are.', hinglish: 'Write "say" in Hinglish: everyday Hindi in Roman letters mixed with English, like "Theek hai, Mumbai ki flight dekhti hoon."' }[lang()] || ''}`;
   // shared with v2 (same origin): en | hi | hinglish
   const lang = () => localStorage.getItem('kaju-lang') || 'en';
