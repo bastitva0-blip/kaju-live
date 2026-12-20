@@ -150,7 +150,7 @@
     vm = true; blocked = false; manual = false; muted = false;
     player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => {}); // unlocks audio on iOS inside the tap
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
-    ov.hidden = false; document.body.classList.add('voice'); verr.hidden = true; micIcon(); chips(); setV('thinking');
+    ov.hidden = false; document.body.classList.add('voice'); K.ctx.fit?.(); verr.hidden = true; micIcon(); chips(); setV('thinking');
     if (greeted) listen(); else { greeted = true; K.say({ hi: 'नमस्ते! बताइए, क्या करना है?', hinglish: 'Namaste! Bataiye, kya karna hai?' }[K.lang()] || 'Hi! What do you need?'); }
     if (SR) srStart();
   }
@@ -158,7 +158,7 @@
     if (!vm) return;
     vm = false; stopAudio(); cancelRec(); srStop();
     stream?.getTracks().forEach(t => t.stop()); stream = null;
-    ov.hidden = true; document.body.classList.remove('voice'); K.scroll();
+    ov.hidden = true; document.body.classList.remove('voice'); K.ctx.fit?.(); K.scroll();
     if (typing) $('#msg').focus();
   }
   const micIcon = () => { vmic.innerHTML = muted ? ICON.off : ICON.mic; vmic.setAttribute('aria-label', muted ? 'Turn mic on' : 'Turn mic off'); vmic.classList.toggle('off', muted); };

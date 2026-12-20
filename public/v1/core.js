@@ -73,7 +73,7 @@
     activate(MAIN);
     const t = addTask({ kind, icon, title, cat, sub: 'In progress', status: 'ongoing', who: 'Me', chat: [{ from: 'u', text }] });
     const c = THREADS[t.id] = { id: t.id, taskId: t.id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null };
-    keep(c);
+    keep(c); centred(c);
     c.q = text;
     const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress</small></span><em class="tn">Open</em></button>`);
     card.classList.add('stub');
@@ -86,6 +86,24 @@
   function keep(c) {
     let t = 0;
     new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(HKEY(c.id), c.log.innerHTML); } catch {} refreshThreadCards(); }, 400); }).observe(c.log, { childList: true, subtree: true, characterData: true });
+  }
+  // Yogin, call 20 Dec: the live card sits at the vertical centre of the thread and grows both ways; chat stays above it.
+  // Done with bottom space under the newest card, so cards stay in the message list and every flow keeps working.
+  function centred(c) {
+    const log = c.log; let raf = 0;
+    const fit = () => {
+      raf = 0; if (!log.isConnected) return;
+      const card = [...log.querySelectorAll(':scope > .slot')].filter(s => s.querySelector('.card')).pop();
+      if (!card) { log.style.paddingBottom = ''; return; }
+      const voice = document.body.classList.contains('voice'), T = voice ? 84 : 0, B = voice ? 230 : 0;
+      let after = 0; for (let n = card.nextElementSibling; n; n = n.nextElementSibling) after += n.offsetHeight + 8;
+      log.style.paddingBottom = Math.max(B + 28, B + (log.clientHeight - T - B) / 2 - after - card.offsetHeight / 2) + 'px';
+      log.scrollTop = log.scrollHeight;
+    };
+    const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+    new MutationObserver(later).observe(log, { childList: true, subtree: true });
+    new ResizeObserver(later).observe(log);
+    c.fit = later;
   }
   function revive(id) {
     const h = localStorage.getItem(HKEY(id)); if (!h) return null;
