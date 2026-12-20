@@ -127,8 +127,8 @@
     const cost = n => { const k = KNOWN.find(([re]) => re.test(n.toLowerCase())); if (k) return k[1]; let h = 0; for (const c of n.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return BAND[0] + (h % ((BAND[1] - BAND[0]) / 5 + 1)) * 5; };
     const said = Object.keys(BR).find(k => String(text).toLowerCase().replace(/\s/g, '').includes(k));
     const cap = n => n.trim().replace(/^./, c => c.toUpperCase());
-    const o = want.length && BAND ? { ...base, ...(said ? { app: cap(said === 'bigbasket' ? 'BigBasket' : said) } : {}), title: cap(want[0].name) + (want.length > 1 ? ` + ${want.length - 1} more` : ''),
-      items: want.map(i => { const q = Math.max(1, Math.min(20, +i.qty || 1)), n = i.name.trim().replace(/^./, c => c.toUpperCase()); return [`${n}${q > 1 ? ' × ' + q : ''}`, cost(n) * q]; }) } : base;
+    const o = want.length && (BAND || want.every(i => +i.price)) ? { ...base, ...(said ? { app: cap(said === 'bigbasket' ? 'BigBasket' : said) } : {}), title: cap(want[0].name) + (want.length > 1 ? ` + ${want.length - 1} more` : ''),
+      items: want.map(i => { const q = Math.max(1, Math.min(20, +i.qty || 1)), n = i.name.trim().replace(/^./, c => c.toUpperCase()); return [`${n}${q > 1 ? ' × ' + q : ''}`, (+i.price || cost(n)) * q]; }) } : base;
     const a0 = [].concat(K.P.apps?.[o.key] || [])[0], app = (said && o.app) || (typeof a0 === 'string' ? a0 : a0?.name) || o.app, total = o.items.reduce((s, i) => s + i[1], 0);
     K.say(r.say || `Here is your ${o.title.toLowerCase()} on ${app}.`);
     const card = el(`<div class="card">

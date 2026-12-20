@@ -162,15 +162,17 @@
   function updateTask(id, patch) { const all = tasks(); const t = all.find(x => x.id === id); if (t) { Object.assign(t, typeof patch === 'function' ? patch(t) || {} : patch); saveTasks(all); K.onTasks?.(); } return t; }
 
   // ---------- AI ----------
+  const NKEY = 'kaju-v1-notes', HISTKEY = 'kaju-v1-hist';
+  const notes = () => { try { return JSON.parse(localStorage.getItem(NKEY)) || []; } catch { return []; } };
   async function ai(system, user, history = []) {
     const r = await fetch('/api/kaju', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: user }] }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j.json;
   }
   const next14 = () => Array.from({ length: 14 }, (_, i) => { const d = today(); d.setDate(d.getDate() + i); return `${iso(d)} ${d.toLocaleDateString('en-IN', { weekday: 'long' })}`; }).join(', ');
   const ROUTER = () => `You are Kaju, a warm assistant for Indians over 40. Today is ${iso(today())}. Next 14 days: ${next14()}.
-The user lives in ${P.city || 'Bangalore'}. Decide what the user wants and pull out details. Reply ONLY JSON:
-{"intent":"flight"|"explore"|"order"|"chat","say":"one short friendly sentence","from":"city or null","to":"city or null","date":"YYYY-MM-DD or null","ret":"YYYY-MM-DD or null","adults":number|null,"children":number|null,"seniors":number|null,"cls":"Economy"|"Premium Economy"|"Business"|null,"budget":number|null,"vibe":"mountains"|"beach"|"culture"|"wildlife"|"spiritual"|null,"region":"north"|"south"|"east"|"west"|"intl"|null,"kind":"food"|"grocery"|"meds"|"cab"|"bill"|null,"items":[{"name":"item as the user said it, in English","qty":number}]|null}
-Rules: "flight" = user names a destination to fly to. "explore" = user wants ideas, is vague ("somewhere north", "holiday", "where should I go", budget trip). "order" = food, groceries, cab, bills, medicine. "chat" = anything else (greetings, questions): answer in "say".
+The user is ${P.name || 'a friend'} and lives in ${P.city || 'Bangalore'}. ${notes().length ? 'Things you remember about them: ' + notes().join('; ') + '.' : ''} Decide what the user wants and pull out details. Reply ONLY JSON:
+{"intent":"flight"|"explore"|"order"|"chat","say":"your reply (see rules)","remember":"one short new fact about the user worth remembering (family, health, likes, plans, worries) or null","from":"city or null","to":"city or null","date":"YYYY-MM-DD or null","ret":"YYYY-MM-DD or null","adults":number|null,"children":number|null,"seniors":number|null,"cls":"Economy"|"Premium Economy"|"Business"|null,"budget":number|null,"vibe":"mountains"|"beach"|"culture"|"wildlife"|"spiritual"|null,"region":"north"|"south"|"east"|"west"|"intl"|null,"kind":"food"|"grocery"|"meds"|"cab"|"bill"|null,"items":[{"name":"item as the user said it, in English","qty":number}]|null}
+Rules: "flight" = user names a destination to fly to. "explore" = user wants ideas, is vague ("somewhere north", "holiday", "where should I go", budget trip). "order" = food, groceries, cab, bills, medicine. "chat" = anything else: questions, advice, worries, small talk, an attached photo. For "chat" you are their companion, like a caring, knowledgeable friend: answer fully and correctly like a good assistant (facts, how-to, recipes, money, tech help, health tips; for medicine or symptoms add "please check with your doctor"), in simple words, 2–6 short sentences, warm but not gushing. Use what you remember about them. Often end with one gentle question about them. For every other intent, "say" is one short sentence.
 If from is missing use null (the app fills the home city). Never invent a destination, date, return date or class: use null unless the user said it. "my parents" / "Papa and Mummy" = seniors:2 and adults:0 unless the user says they also travel ("with me", "we"). Only fill adults when the user says how many people.
 For "order": put exactly the things the user named in "items" (no extras). Chocolates, chips, snacks, milk, packaged things = kind "grocery"; cooked dishes / restaurant food = "food". In "say", repeat the items and say you'll show them to confirm. Never ask for the address: their home address is saved.
 ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तुम). Keep city names and numbers as they are.', hinglish: 'Write "say" in Hinglish: everyday Hindi in Roman letters mixed with English, like "Theek hai, Mumbai ki flight dekhti hoon."' }[lang()] || ''}`;
@@ -210,9 +212,11 @@ ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तु�
   async function route(text) {
     const t = typing();
     let r;
-    try { r = await ai(ROUTER(), text, K.history.slice(-6)); } catch { r = localRoute(text); }
+    try { r = await ai(ROUTER(), text, K.history.slice(-8)); } catch { r = localRoute(text); }
     t.remove();
     K.history.push({ role: 'user', content: text }, { role: 'assistant', content: JSON.stringify(r) });
+    if (r.remember && typeof r.remember === 'string') { const n = notes(); if (!n.includes(r.remember)) localStorage.setItem(NKEY, JSON.stringify([...n, r.remember].slice(-20))); }
+    try { localStorage.setItem(HISTKEY, JSON.stringify(K.history.slice(-12))); } catch {}
     if (r.from === null || r.from === undefined) r.from = P.city || 'Bangalore';
     const t2 = text.toLowerCase();
     if (!/\d|today|tomorrow|tonight|week|month|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|kal|parso|holi|diwali/.test(t2)) r.date = r.ret = null;
@@ -232,7 +236,6 @@ ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तु�
     const flow = K.flows[r.intent];
     if (flow) return flow(r, text);
     say(r.say || 'I can help with that.');
-    chipsRow(['Book a flight', 'Suggest a holiday', 'My tasks']);
   }
   function chipsRow(list, onPick) {
     const n = slot(`<div class="chips">${list.map(x => `<button class="chip">${esc(x)}</button>`).join('')}</div>`);
@@ -242,6 +245,7 @@ ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तु�
 
   function start() {
     MAIN.log = $('#chat'); MAIN.pin = $('#pin');
+    try { K.history = JSON.parse(localStorage.getItem(HISTKEY)) || []; } catch {}
     $('#lng').textContent = { en: 'EN', hi: 'हि', hinglish: 'Hi' }[lang()]; $('#lng').onclick = langSheet;
     K.views.thread = threadView;
     ['flight', 'explore', 'order'].forEach(threadify);
@@ -250,7 +254,7 @@ ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तु�
     m.addEventListener('input', () => f.classList.toggle('typed', !!m.value.trim()));
     f.addEventListener('submit', e => { e.preventDefault(); const v = m.value; m.value = ''; f.classList.remove('typed'); send(v); });
     $('#att').onclick = () => $('#file').click();
-    $('#file').onchange = e => { const x = e.target.files[0]; if (!x) return; me('📎 ' + x.name); say(`Got ${x.name}. I'll keep it with your task so you can find it later.`); K.lastFile = x.name; e.target.value = ''; };
+    $('#file').accept = 'image/*,.pdf'; $('#file').onchange = e => { const x = e.target.files[0]; e.target.value = ''; if (x) K.see?.(x); };
     $('#srch').onclick = () => K.search ? K.search() : toast('Search is coming soon');
     const first = P.name ? P.name.split(' ')[0] : '';
     say(`Namaste${first ? ' ' + first : ''}! What would you like to do today?`, { speak: false });
