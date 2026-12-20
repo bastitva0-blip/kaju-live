@@ -199,6 +199,7 @@ ${st >= 4 ? `<div class="fl-sp"><span class="lab">Special Fares (optional)</span
     K.capture = null; s.searched = true; s.chips?.remove(); s.chips = null; render();
     document.querySelectorAll('#chat .fl-live').forEach(n => n.classList.replace('fl-live', 'fl-old'));
     K.status('Choosing flights'); pinSum();
+    if (K.ctx.taskId) K.updateTask(K.ctx.taskId, { route: [s.from.name, '✈', s.to.name], routeSub: [K.fmtDate(s.date), paxLabel(), s.cls].filter(Boolean).join(' · ') });
     s.list = gen(s.from, s.to, s.date); rank();
     const sk = K.slot(`<div class="fl-list" aria-label="Finding flights">${'<div class="fl-skel"></div>'.repeat(3)}</div>`);
     await wait(700); sk.remove();

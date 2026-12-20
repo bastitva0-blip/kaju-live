@@ -394,3 +394,20 @@ body.in-thread #app > header{display:none}
 .tr-c.wl small{color:#b4461f}
 .tr select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .tr-err{color:#b4461f}
+
+/* thread header + reply link, as in Yogin's frames (Threads/Tasks, Light - tokens) */
+body.in-thread #v-chat{display:none}
+#v-thread{background:var(--bg)}
+.thd{flex-direction:row;align-items:center;gap:4px;padding:8px 8px 10px;background:var(--bg);border-bottom:0}
+.thd .tt{flex:1;text-align:center;background:none;border:0;padding:4px 0}
+.thd .tt b{font:700 16px var(--ff)}
+.thd .tt small{font-size:12px}
+.thb{width:44px;height:44px;flex:none;font-size:20px;color:var(--fg);background:none;border:0;display:grid;place-items:center}
+.stub{align-self:flex-end;max-width:none;padding:0 6px 0 0}
+.stub::before{right:auto;left:-16px;top:-10px;width:12px;height:20px;border-right:0;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:0 0 0 10px}
+.stub .thr{width:auto;display:inline-flex;gap:4px;background:none;border:0;padding:2px 0;font:400 13px var(--ff)}
+.stub .thr .tn{font:400 13px var(--ff);color:var(--mut)}
+.stub .thr .tn::after{content:" ·";}
+.stub .thr small{font:400 13px var(--ff);color:#1d7a3a}
+.stub .thr.done small{color:var(--mut)}
+#v-thread .pinbox{display:none}

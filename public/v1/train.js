@@ -41,7 +41,7 @@ ${s.tatkal ? '<p class="lab life-pad">Tatkal opens at 10 AM (AC) / 11 AM (sleepe
       c.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { s.to = stn(b.dataset.to); draw(); });
       c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { s.date = b.dataset.d === 'sat' ? nextSat() : plus(+b.dataset.d); draw(); });
       c.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { s.tatkal = b.dataset.q === 'tq'; if (b.dataset.q === 'sr' && !s.sn) { s.sn = s.ad; s.ad = 0; } draw(); });
-      c.querySelector('[data-find]').onclick = () => { c.querySelectorAll('button').forEach(b => b.disabled = true); K.capture = null; results(s); };
+      c.querySelector('[data-find]').onclick = () => { c.querySelectorAll('button').forEach(b => b.disabled = true); K.capture = null; if (K.ctx.taskId) K.updateTask(K.ctx.taskId, { route: [s.from.name, '🚆', s.to.name], routeSub: `${K.fmtDate(s.date)} · ${pax}` }); results(s); };
     };
     if (!s.to) K.capture = t => { const m = K.city(t); if (!m) return false; s.to = stn(m.name); draw(); };
     draw();

@@ -79,7 +79,7 @@
     const c = THREADS[t.id] = { id: t.id, taskId: t.id, log: el('<div class="log" role="log" aria-live="polite"></div>'), pin: el('<div class="pinbox"></div>'), capture: null };
     keep(c); centred(c);
     c.q = text;
-    const card = slot(`<button class="thr" data-thread="${t.id}"><span class="ti">${icon}</span><span class="tt"><b>${esc(title)}</b><small>In progress</small></span><em class="tn">Open</em></button>`);
+    const card = slot(`<button class="thr" data-thread="${t.id}" aria-label="Open ${esc(title)}"><em class="tn">Open</em><small>Active task</small></button>`);
     card.classList.add('stub');
     card.querySelector('button').onclick = () => go('thread', t.id);
     go('thread', t.id);
@@ -134,19 +134,19 @@
     const all = tasks();
     document.querySelectorAll('.thr[data-thread]').forEach(b => {
       const t = all.find(x => x.id === b.dataset.thread); if (!t) return;
-      b.querySelector('b').textContent = t.title; b.querySelector('.ti').textContent = t.icon || '💬';
-      b.querySelector('small').textContent = t.status === 'ongoing' ? 'In progress' : t.status === 'done' ? 'Done' : t.sub || 'Saved in Tasks';
+      b.querySelector('small').textContent = t.status === 'ongoing' ? 'Active task' : t.status === 'done' ? 'Done' : 'Saved in Tasks';
       const n = THREADS[t.id]?.log.querySelectorAll(':scope > .b.k, :scope > .slot').length || 0, em = b.querySelector('.tn');
-      if (em) em.textContent = n ? `${n} ${n === 1 ? 'reply' : 'replies'}` : 'Open';
+      if (em) em.textContent = n ? `${n} ${n === 1 ? 'Reply' : 'Replies'}` : 'Open';
       b.classList.toggle('done', t.status !== 'ongoing');
     });
   }
+  const thTitle = t => t.route ? t.route.map(esc).join(' ') : esc(t.title || 'Task');
+  const thSub = t => t.routeSub || (t.status === 'ongoing' ? 'Kaju is working on this' : t.sub || '');
   function threadView(sec, id) {
     const t = tasks().find(x => x.id === id) || {}, c = THREADS[id];
     const q = c.q || t.chat?.[0]?.text || '';
-    sec.replaceChildren(el(`<div class="thd"><div class="tmeta"><span class="ti">${t.icon || '💬'}</span><span class="tt"><b>${esc(t.title || 'Task')}</b><small>${t.status === 'ongoing' ? 'Kaju is working on this' : esc(t.sub || '')}</small></span><button class="chip" data-detail>Files &amp; payments</button><button class="tdone" data-back aria-label="Close thread">Done</button></div>${q ? `<p class="b u tq">${esc(q)}</p>` : ''}</div>`), c.pin, c.log);
-    sec.querySelector('[data-back]').onclick = () => go('chat');
-    sec.onclick = e => { if (e.target === sec) go('chat'); };
+    sec.replaceChildren(el(`<div class="thd"><button class="thb" data-back aria-label="Back to chat">←</button><button class="tt" data-detail aria-label="Task details, files and payments"><b>${thTitle(t)}</b><small>${esc(thSub(t))}</small></button><button class="thb" data-close aria-label="Close thread">✕</button></div>`), c.pin, c.log);
+    sec.querySelectorAll('[data-back],[data-close]').forEach(b => b.onclick = () => go('chat'));
     sec.querySelector('[data-detail]').onclick = () => go('task', id, { detail: true });
   }
 
@@ -275,7 +275,7 @@ ${{ hi: 'Write "say" in simple Hindi, in Devanagari script (आप, not तु�
     $('#lng').textContent = { en: 'EN', hi: 'हि', hinglish: 'Hi' }[lang()]; $('#lng').onclick = langSheet;
     K.views.thread = threadView;
     ['flight', 'train', 'explore', 'order', 'reminder', 'doctor', 'recharge'].forEach(threadify);
-    const prevOn = K.onTasks; K.onTasks = () => { prevOn?.(); refreshThreadCards(); if (CTX.taskId && $('#v-thread').classList.contains('on')) { const t = tasks().find(x => x.id === CTX.taskId); const sm = $('#v-thread .thd small'); if (t && sm) { sm.textContent = t.status === 'ongoing' ? 'Kaju is working on this' : t.sub || ''; $('#v-thread .thd b').textContent = t.title; } } };
+    const prevOn = K.onTasks; K.onTasks = () => { prevOn?.(); refreshThreadCards(); if (CTX.taskId && $('#v-thread').classList.contains('on')) { const t = tasks().find(x => x.id === CTX.taskId); const sm = $('#v-thread .thd small'); if (t && sm) { sm.textContent = thSub(t); $('#v-thread .thd b').innerHTML = thTitle(t); } } };
     const f = $('#bar'), m = $('#msg');
     m.addEventListener('input', () => f.classList.toggle('typed', !!m.value.trim()));
     f.addEventListener('submit', e => { e.preventDefault(); const v = m.value; m.value = ''; f.classList.remove('typed'); send(v); });
